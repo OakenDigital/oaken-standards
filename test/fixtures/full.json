@@ -1,0 +1,42 @@
+{
+  "project": {
+    "name": "Ledgerly",
+    "internalName": "Acme Ledger",
+    "tagline": "Run your studio from proposal to payment.",
+    "focus": "Invoice-first MVP: auth and organizations, customers, invoices, payment onboarding, checkout, customer portal."
+  },
+  "github": { "repo": "example-org/acme-ledger" },
+  "linear": {
+    "team": "Example Team",
+    "teamKey": "EXM",
+    "project": "Acme Ledger",
+    "projectUrl": "https://linear.app/example-workspace/project/acme-ledger"
+  },
+  "modules": [
+    "core",
+    "release-uat",
+    "stack-nextjs-supabase",
+    "design-lane",
+    "e2e-lane",
+    "sentry",
+    "statsig",
+    "postman",
+    "cloud-agents"
+  ],
+  "branches": { "production": "main", "integration": "uat" },
+  "domains": { "production": "https://ledgerly.example.com" },
+  "commands": {
+    "verify": ["pnpm lint", "pnpm typecheck", "pnpm test", "pnpm build"],
+    "coverage": { "command": "pnpm test:coverage", "threshold": 80 }
+  },
+  "figma": {
+    "fileUrl": "https://www.figma.com/design/EXAMPLEFILEKEY/Ledgerly",
+    "fileName": "Ledgerly"
+  },
+  "postman": {
+    "workspace": "Acme Ledger",
+    "workspaceId": "00000000-0000-0000-0000-000000000000",
+    "collection": "Acme Ledger API"
+  },
+  "cloud": { "services": ["docker", "supabase"], "cliTools": ["supabase", "gh"] }
+}

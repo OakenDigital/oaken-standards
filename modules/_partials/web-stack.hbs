@@ -1,0 +1,105 @@
+## Package manager
+
+- **pnpm only.** Commit `pnpm-lock.yaml`. Never commit `package-lock.json` or `yarn.lock`.
+- Pin pnpm with the `packageManager` field in `package.json` and run `corepack enable` once per machine.
+- Use `pnpm add`, `pnpm dlx`, and `pnpm <script>`. Do not use `npm install` or `npx`.
+- CI and cloud agents install with `pnpm install --frozen-lockfile`.
+
+## Front end
+
+| Piece | Standard |
+|---|---|
+| Framework | Next.js App Router (`src/app/`) |
+| Styling | Tailwind CSS with theme tokens in `src/app/globals.css`; no hard-coded colors when a token exists |
+| Components | shadcn/ui primitives in `src/components/ui/` plus [shadcndesign Pro Blocks](https://www.shadcndesign.com/pro-blocks) |
+| Forms | Keep user input on errors: [forms.md](./forms.md) |
+| Copy and layout density | [product-copy.md](./product-copy.md) |
+{{#if (has "design-lane")}}
+| Design source | Figma frames on the ticket: [design-lane.md](./design-lane.md) |
+{{/if}}
+
+### shadcn and Pro Blocks
+
+When you add or change UI (layouts, sidebars, nav, forms, dashboards):
+
+1. **Check Pro Blocks first.** If a block fits, add it with `pnpm dlx shadcn@latest add @shadcndesign/<block>`. The `@shadcndesign` registry is configured in `components.json`.
+2. **Wire it to app data.** Adapt the block to the real user, tenant, and routes. Do not rebuild it from scratch.
+3. **Reuse block pieces.** Extend or wrap components already added under `src/components/pro-blocks/` instead of duplicating them.
+4. **Fall back to primitives.** When no block fits, build from the existing components in `src/components/ui/`.
+
+Rules:
+
+- Do not re-run `shadcn init`. The project is already configured.
+- Treat `src/components/ui/` as generated. Do not hand-edit it unless the change is a deliberate theme change.
+- For navigation that looks like a button, use Next.js `Link` with `buttonVariants`.
+- The Pro Blocks license key `SHADCNDESIGN_LICENSE_KEY` lives in `.env.local` only. Never commit it, never prefix it with `NEXT_PUBLIC_`, and never add it to Vercel.
+
+## Secrets and the client
+
+- Server-only secrets never import into Client Components (`"use client"` files) or anything they import.
+- Only `NEXT_PUBLIC_*` variables reach the browser. Never put a secret in a `NEXT_PUBLIC_*` variable.
+- Put `import "server-only";` at the top of modules that read secrets, so a client import fails the build.
+- Read `NEXT_PUBLIC_*` values with a static name (`process.env.NEXT_PUBLIC_EXAMPLE`). Next.js does not inline dynamic lookups like `process.env[name]`.
+- Real values go in `.env.local` (gitignored), Vercel project settings, and the cloud agent secrets settings. `.env.example` lists names with empty or local-only values.
+
+## Environment variables
+
+Declared by the enabled Oaken modules. Projects may add their own below this list in `.env.example`.
+
+| Variable | Browser | Required | Module | Notes |
+|---|---|---|---|---|
+{{#each envCatalog}}
+| `{{name}}` | {{#if public}}Yes{{else}}No, server only{{/if}} | {{#if required}}Yes{{else}}No{{/if}} | `{{module}}` | {{description}} |
+{{/each}}
+
+## Tests
+
+| Kind | Tool | Owner |
+|---|---|---|
+| Unit and component | Vitest | Developer, on every feature ticket |
+{{#if (has "e2e-lane")}}
+| End-to-end | Playwright | Test Engineer lane: [e2e.md](./e2e.md) |
+{{else}}
+| End-to-end | Playwright | Developer, for critical paths the ticket touches |
+{{/if}}
+
+- Add or update Vitest tests for every behavior you change.
+{{#if commands.coverage}}
+- Coverage: `{{commands.coverage.command}}` must meet **{{commands.coverage.threshold}}%** on `src/**`. Generated `src/components/ui/**` is excluded.
+{{else}}
+- No coverage threshold is configured for this project. Exclude generated `src/components/ui/**` if you add one.
+{{/if}}
+- Unit tests mock external services. They must not need network access, hosted databases, or real keys.
+{{#if (has "e2e-lane")}}
+- Playwright is not part of the Developer's default path. Write e2e specs only on `e2e` tickets or when a human asks.
+{{else}}
+- Run the Playwright specs for the flows you changed before opening the PR.
+{{/if}}
+
+## Deploys
+
+Vercel deploys the app from git.
+
+| Branch | Deploys to |
+|---|---|
+| `{{branches.production}}` | Production{{#if domains.production}} ({{domains.production}}){{/if}} |
+{{#if branches.integration}}
+| `{{branches.integration}}` | UAT{{#if domains.uat}} ({{domains.uat}}){{/if}} |
+{{/if}}
+| Any other branch | Vercel preview URL |
+
+- A deploy ships app code only. Database schema changes are a separate step: {{#if (has "stack-nextjs-supabase")}}[supabase.md](./supabase.md#migrations){{else}}[database.md](./database.md#migrations){{/if}}.
+- If the repo uses Vercel CI, only Turborepo tasks tagged `ci` in `turbo.json` run on push. Keep `build`, Playwright, and long-running scripts out of those tags.
+
+## Verify before a PR
+
+Run from the package root:
+
+```bash
+{{#each commands.verify}}
+{{this}}
+{{/each}}
+{{#if commands.coverage}}
+{{commands.coverage.command}}
+{{/if}}
+```

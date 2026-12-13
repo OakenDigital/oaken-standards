@@ -1,0 +1,10 @@
+{
+  "id": "cloud-agents",
+  "title": "Cloud agents",
+  "description": "Repo-local setup script for Cursor Cloud and other agent VMs, plus dashboard wiring checklist",
+  "files": [
+    { "template": "docs/oaken/cloud-agents.md.hbs", "target": "docs/oaken/cloud-agents.md", "class": "managed" },
+    { "template": "scripts/oaken/agent-setup.sh.hbs", "target": "scripts/oaken/agent-setup.sh", "class": "managed", "mode": "755" },
+    { "template": ".cursor/environment.json.hbs", "target": ".cursor/environment.json", "class": "scaffold" }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "release-uat",
+  "title": "Release: uat → main",
+  "description": "Feature PRs into uat; humans promote uat → main with merge commits; uat stays releasable; enforcement Action",
+  "group": "release",
+  "default": true,
+  "files": [
+    { "template": "docs/oaken/release.md.hbs", "target": "docs/oaken/release.md", "class": "managed" },
+    {
+      "template": ".github/workflows/oaken-enforce-uat-into-main.yml.hbs",
+      "target": ".github/workflows/oaken-enforce-uat-into-main.yml",
+      "class": "managed"
+    },
+    {
+      "template": ".github/workflows/oaken-create-uat-release-pr.yml.hbs",
+      "target": ".github/workflows/oaken-create-uat-release-pr.yml",
+      "class": "managed"
+    },
+    {
+      "template": "scripts/oaken/create-uat-release-branch.sh.hbs",
+      "target": "scripts/oaken/create-uat-release-branch.sh",
+      "class": "managed",
+      "mode": "755"
+    }
+  ]
+}

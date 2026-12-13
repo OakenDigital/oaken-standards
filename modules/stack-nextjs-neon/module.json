@@ -1,0 +1,18 @@
+{
+  "id": "stack-nextjs-neon",
+  "title": "Stack: Next.js + Neon",
+  "description": "Next.js App Router with SQLite locally and Neon Postgres in UAT/production; no Supabase",
+  "group": "stack",
+  "files": [
+    { "template": "docs/oaken/stack.md.hbs", "target": "docs/oaken/stack.md", "class": "managed" },
+    { "template": "docs/oaken/database.md.hbs", "target": "docs/oaken/database.md", "class": "managed" },
+    { "template": "../../_shared/web/forms.md.hbs", "target": "docs/oaken/forms.md", "class": "managed" },
+    { "template": "../../_shared/web/product-copy.md.hbs", "target": "docs/oaken/product-copy.md", "class": "managed" },
+    { "template": ".cursor/rules/oaken-stack.mdc.hbs", "target": ".cursor/rules/oaken-stack.mdc", "class": "managed" }
+  ],
+  "env": [
+    { "name": "DATABASE_URL", "description": "Neon Postgres URL in UAT/production; unset locally to use SQLite" },
+    { "name": "POSTGRES_URL", "description": "Alternative to DATABASE_URL (set by Vercel's Neon integration); unset locally" },
+    { "name": "NEXT_PUBLIC_SITE_URL", "description": "Public site URL for links", "public": true, "required": true }
+  ]
+}

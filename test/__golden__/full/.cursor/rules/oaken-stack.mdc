@@ -1,0 +1,17 @@
+---
+description: Oaken stack rules for Ledgerly (pnpm, Next.js, Supabase, shadcn Pro Blocks)
+alwaysApply: true
+---
+
+# Oaken stack
+
+- pnpm only. Use `pnpm add` / `pnpm dlx`. Never commit `package-lock.json`.
+- Supabase env names: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`. Never the legacy `ANON` or service-role names.
+- Secrets never import into Client Components. Only `NEXT_PUBLIC_*` reaches the browser, and it never holds a secret.
+- The local Supabase MCP URL goes in Cursor MCP config, not `.env`.
+- New tables get RLS and tenant scoping in the same migration. Deploys do not apply migrations; note `supabase db push` in the PR body.
+- UI: prefer a shadcndesign Pro Block (`pnpm dlx shadcn@latest add @shadcndesign/<block>`), then existing `src/components/ui` primitives. Do not re-run `shadcn init` or hand-edit generated `src/components/ui`.
+- Forms keep user-entered values on validation and server errors. Never echo passwords.
+- Product copy is end-user voice: short, no implementer lectures; optional detail in an info-icon tooltip.
+
+Details: [docs/oaken/stack.md](../../docs/oaken/stack.md) · [forms](../../docs/oaken/forms.md) · [product copy](../../docs/oaken/product-copy.md) · [Supabase](../../docs/oaken/supabase.md)

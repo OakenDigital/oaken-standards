@@ -1,0 +1,23 @@
+{
+  "id": "e2e-lane",
+  "title": "E2E lane (Playwright)",
+  "description": "Test Engineer owns Playwright via E2E: child tickets; Developers ship unit tests only",
+  "files": [
+    { "template": "docs/oaken/e2e.md.hbs", "target": "docs/oaken/e2e.md", "class": "managed" },
+    { "template": "docs/oaken/agents/test-engineer.md.hbs", "target": "docs/oaken/agents/test-engineer.md", "class": "managed" },
+    {
+      "template": "docs/oaken/agents/test-engineer-cron-prompt.md.hbs",
+      "target": "docs/oaken/agents/test-engineer-cron-prompt.md",
+      "class": "managed"
+    },
+    { "template": "docs/e2e-personas.md.hbs", "target": "docs/e2e-personas.md", "class": "scaffold" }
+  ],
+  "linear": {
+    "labels": [
+      { "name": "needs-e2e", "color": "#26b5ce", "description": "Playwright E2E child required after Done" },
+      { "name": "e2e-exempt", "color": "#bec2c8", "description": "No Playwright E2E required" },
+      { "name": "e2e", "color": "#0f7488", "description": "E2E child ticket; Test Engineer only" },
+      { "name": "e2e-complete", "color": "#4cb782", "description": "E2E child is Done" }
+    ]
+  }
+}

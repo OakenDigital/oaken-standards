@@ -1,0 +1,8 @@
+{
+  "project": { "name": "Pitchside" },
+  "github": { "repo": "example-org/pitchside" },
+  "linear": { "team": "Example Team", "teamKey": "EXM", "project": "Pitchside" },
+  "modules": ["core", "release-uat", "stack-nextjs-neon", "cloud-agents"],
+  "domains": { "production": "https://pitchside.example.com", "uat": "https://uat.pitchside.example.com" },
+  "cloud": { "cliTools": ["gh"] }
+}

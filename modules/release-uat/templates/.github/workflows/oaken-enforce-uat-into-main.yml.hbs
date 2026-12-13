@@ -1,0 +1,48 @@
+# Enforce: only the `{{branches.integration}}` branch may open a PR into `{{branches.production}}`.
+# Feature work opens PRs into `{{branches.integration}}`. Humans promote {{branches.integration}} → {{branches.production}}.
+#
+# Promote with merge commits, never squash. A squash promote drops shared
+# history, so the next {{branches.integration}} → {{branches.production}} PR conflicts. See docs/oaken/release.md.
+#
+# Uses pull_request.base.ref, not github.base_ref. With a GitHub stack
+# (feature → {{branches.integration}} → {{branches.production}}), github.base_ref can report `{{branches.production}}` on the
+# feature → {{branches.integration}} PR and falsely fail this check.
+#
+# The job id and name stay `require-uat-into-main` so ruleset required checks
+# and docs keep working whatever the branches are called.
+name: Enforce {{branches.integration}} into {{branches.production}}
+
+on:
+  pull_request:
+    branches: [{{branches.production}}]
+    types: [opened, synchronize, reopened, edited]
+
+jobs:
+  require-uat-into-main:
+    name: require-uat-into-main
+    # The PR object's base is more reliable than github.base_ref under stacks.
+    if: github.event.pull_request.base.ref == '{{branches.production}}'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject heads other than {{branches.integration}} into {{branches.production}}
+        env:
+          HEAD_REF: $\{{ github.head_ref }}
+          BASE_REF: $\{{ github.event.pull_request.base.ref }}
+          GITHUB_BASE_REF: $\{{ github.base_ref }}
+          INTEGRATION: {{branches.integration}}
+          PRODUCTION: {{branches.production}}
+          RELEASE_PREFIX: release/{{branches.integration}}-into-{{branches.production}}-
+        run: |
+          echo "PR base (event)=${BASE_REF} github.base_ref=${GITHUB_BASE_REF} head=${HEAD_REF}"
+          if [ "$BASE_REF" != "$PRODUCTION" ]; then
+            echo "OK: PR base is ${BASE_REF} (not ${PRODUCTION}); nothing to enforce."
+            exit 0
+          fi
+          # Normal path: promote from the integration branch.
+          # Escape hatch: release branches from scripts/oaken/create-uat-release-branch.sh.
+          if [ "$HEAD_REF" = "$INTEGRATION" ] || [[ "$HEAD_REF" == "$RELEASE_PREFIX"* ]]; then
+            echo "OK: head ${HEAD_REF} is an allowed ${PRODUCTION} promotion PR."
+            exit 0
+          fi
+          echo "::error title=Wrong base branch::PRs into ${PRODUCTION} must come from ${INTEGRATION} (or ${RELEASE_PREFIX}* conflict-resolution branches). Got head ${HEAD_REF}. See docs/oaken/release.md."
+          exit 1

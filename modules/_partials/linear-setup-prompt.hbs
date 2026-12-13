@@ -1,0 +1,24 @@
+Set up Linear for {{project.name}} with the Linear MCP tools (Linear plugin or MCP server).
+Team: {{linear.team}} (key {{linear.teamKey}}). Project: {{linear.project}}.
+
+If no Linear MCP tools are available in this session, say so and stop. The fallback is `LINEAR_API_KEY=... pnpm dlx {{oaken.packageName}} linear-setup`, run by a human or an agent that has the key.
+
+1. Call list_issue_statuses for team {{linear.teamKey}}. Compare names with the required statuses below, ignoring case.
+2. Call list_issue_labels for team {{linear.teamKey}}, including workspace labels. For each required label that is missing, call save_issue_label with its name, color, description, and team {{linear.teamKey}}.
+3. Linear MCP cannot create workflow statuses. If any are missing:
+   - If LINEAR_API_KEY is set in this environment, run `pnpm dlx {{oaken.packageName}} linear-setup`. It creates them through the API.
+   - Otherwise, list them so a human can add them in {{linear.team}} → Settings → Workflow, in the order shown.
+4. Do not rename, delete, or recolor existing statuses or labels.
+5. Report which statuses are present or missing, and which labels you created or found.
+
+Required statuses, in workflow order:
+{{#each linearCatalog.statuses}}
+- {{name}} (type: {{type}}) — {{description}}
+{{/each}}
+{{#if linearCatalog.labels.length}}
+
+Required labels:
+{{#each linearCatalog.labels}}
+- {{name}} (color {{color}}) — {{description}}
+{{/each}}
+{{/if}}

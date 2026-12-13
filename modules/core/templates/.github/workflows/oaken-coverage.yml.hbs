@@ -1,0 +1,40 @@
+# Managed by Oaken Standards. Enforces the {{commands.coverage.threshold}}% unit-test coverage gate on releasable branches.
+# Feature branches rely on CI (lint, typecheck, test) plus a local coverage run before the PR.
+name: Coverage
+
+on:
+  push:
+    branches:
+{{#if branches.integration}}
+      - {{branches.integration}}
+{{/if}}
+      - {{branches.production}}
+  workflow_dispatch:
+
+concurrency:
+  group: coverage-$\{{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Unit test coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: {{cloud.nodeVersion}}
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: {{commands.install}}
+
+      - name: Run coverage
+        run: {{commands.coverage.command}}

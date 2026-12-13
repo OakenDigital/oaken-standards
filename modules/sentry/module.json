@@ -1,0 +1,13 @@
+{
+  "id": "sentry",
+  "title": "Sentry",
+  "description": "Report unexpected errors to Sentry; no silent catches; no secrets or PII in events",
+  "files": [{ "template": "docs/oaken/sentry.md.hbs", "target": "docs/oaken/sentry.md", "class": "managed" }],
+  "env": [
+    { "name": "NEXT_PUBLIC_SENTRY_DSN", "description": "Sentry DSN for the browser", "public": true },
+    { "name": "SENTRY_DSN", "description": "Sentry DSN for the server" },
+    { "name": "SENTRY_AUTH_TOKEN", "description": "Source map upload only; CI/server, never the client" },
+    { "name": "SENTRY_ORG", "description": "Source map upload only; Sentry organization slug" },
+    { "name": "SENTRY_PROJECT", "description": "Source map upload only; Sentry project slug" }
+  ]
+}

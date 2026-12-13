@@ -1,0 +1,43 @@
+# Definition of ready and done — {{project.name}}
+
+## Definition of ready
+
+Do not start implementation until all of these are true:
+
+1. **Requirements are written**, in the Linear issue and, for anything bigger than a small fix, in `docs/` (or the owner's manual when extending a shipped feature).
+1. **The issue is in project {{linear.project}}** with Acceptance criteria, links to the relevant docs, and the suggested branch name.
+1. **Non-goals are noted**, so the PR stays focused.
+{{#if (has "design-lane")}}
+1. **Design is approved or exempt.** `needs-design` issues have Figma links and a human-set **Design Approved**.
+{{/if}}
+
+If the requirements are incomplete, the work is to finish the docs and the issue, not to code.
+
+## Definition of done
+
+| Gate | Requirement |
+|---|---|
+| **PR** | Merged into `{{branches.base}}` through a pull request. No direct pushes. |
+| **Linear** | PR linked on the issue; Acceptance checked off; state **Done**. |
+| **Tests** | Unit tests cover new behavior{{#if commands.coverage}}; coverage ≥ {{commands.coverage.threshold}}%{{/if}}; CI green.{{#if (has "e2e-lane")}} Playwright follows in an `E2E:` child when the feature has `needs-e2e`.{{else}} Playwright covers critical user-facing flows.{{/if}} |
+| **Verify** | {{#each commands.verify}}`{{this}}`{{#unless @last}}, {{/unless}}{{/each}} pass. |
+| **Docs** | Docs that describe the behavior are updated. If the build differs from the design doc, the design doc is updated. |
+| **Owner's manual** | `docs/owners-manual/` explains how a shipped feature works for operators and developers. |
+{{#if (has "postman")}}
+| **API** | `docs/api/` and the Postman **{{postman.collection}}** collection match the routes. |
+{{/if}}
+{{#if (has "stack-nextjs-supabase")}}
+| **Migrations** | Production migrations are applied after release ([supabase.md](supabase.md)). |
+{{/if}}
+
+## Documentation tiers
+
+| Tier | Where | When |
+|---|---|---|
+| Requirements and design | `docs/*.md`, Linear issue | Before implementation |
+| Process | `docs/oaken/` (managed) | Changed only through Oaken Standards |
+| Owner's manual | `docs/owners-manual/` | When a feature ships |
+{{#if (has "postman")}}
+| API | `docs/api/` + Postman | With every API change |
+{{/if}}
+| Code comments | In code | Only for constraints the code cannot show |

@@ -1,0 +1,48 @@
+{
+  "id": "core",
+  "title": "Core",
+  "description": "AGENTS.md, agent roles (PM, Developer), Linear workflow and delivery, Linear access (MCP first, API key fallback), definition of done, drift check",
+  "files": [
+    { "template": "AGENTS.md.hbs", "target": "AGENTS.md", "class": "block" },
+    { "template": "CLAUDE.md.hbs", "target": "CLAUDE.md", "class": "block" },
+    { "template": "docs/oaken/README.md.hbs", "target": "docs/oaken/README.md", "class": "managed" },
+    { "template": "docs/oaken/agent-roles.md.hbs", "target": "docs/oaken/agent-roles.md", "class": "managed" },
+    { "template": "docs/oaken/linear-workflow.md.hbs", "target": "docs/oaken/linear-workflow.md", "class": "managed" },
+    { "template": "docs/oaken/linear-delivery.md.hbs", "target": "docs/oaken/linear-delivery.md", "class": "managed" },
+    { "template": "docs/oaken/linear-access.md.hbs", "target": "docs/oaken/linear-access.md", "class": "managed" },
+    { "template": "docs/oaken/linear-setup.md.hbs", "target": "docs/oaken/linear-setup.md", "class": "managed" },
+    { "template": "docs/oaken/definition-of-done.md.hbs", "target": "docs/oaken/definition-of-done.md", "class": "managed" },
+    { "template": "docs/oaken/agents/pm.md.hbs", "target": "docs/oaken/agents/pm.md", "class": "managed" },
+    { "template": "docs/oaken/agents/pm-cron-prompt.md.hbs", "target": "docs/oaken/agents/pm-cron-prompt.md", "class": "managed" },
+    { "template": "docs/oaken/agents/dev.md.hbs", "target": "docs/oaken/agents/dev.md", "class": "managed" },
+    { "template": "docs/oaken/agents/dev-cron-prompt.md.hbs", "target": "docs/oaken/agents/dev-cron-prompt.md", "class": "managed" },
+    { "template": ".cursor/rules/oaken-core.mdc.hbs", "target": ".cursor/rules/oaken-core.mdc", "class": "managed" },
+    { "template": "scripts/oaken/linear.mjs", "target": "scripts/oaken/linear.mjs", "class": "managed", "engine": "none", "mode": "755" },
+    { "template": ".github/workflows/oaken-check.yml.hbs", "target": ".github/workflows/oaken-check.yml", "class": "managed" },
+    {
+      "template": ".github/workflows/oaken-coverage.yml.hbs",
+      "target": ".github/workflows/oaken-coverage.yml",
+      "class": "managed",
+      "when": { "config": "commands.coverage" }
+    },
+    { "template": ".github/pull_request_template.md.hbs", "target": ".github/pull_request_template.md", "class": "scaffold" },
+    { "template": "docs/roadmap.md.hbs", "target": "docs/roadmap.md", "class": "scaffold" },
+    { "template": "docs/owners-manual/README.md.hbs", "target": "docs/owners-manual/README.md", "class": "scaffold" }
+  ],
+  "linear": {
+    "statuses": [
+      { "name": "Backlog", "type": "backlog", "order": 10, "description": "Idea; not ready to build" },
+      { "name": "Todo", "type": "unstarted", "order": 20, "description": "Accepted; not yet groomed for an agent" },
+      { "name": "Dev Ready", "type": "unstarted", "order": 60, "description": "Requirements and acceptance are buildable; Developer may pick it up" },
+      { "name": "In Progress", "type": "started", "order": 70, "description": "Someone or an agent is building it" },
+      { "name": "Dev Complete", "type": "started", "order": 75, "description": "Implementation pushed; PR not yet open" },
+      { "name": "In Review", "type": "started", "order": 80, "description": "PR open; waiting on review and CI" },
+      { "name": "Done", "type": "completed", "order": 90, "description": "Merged and accepted" },
+      { "name": "Canceled", "type": "canceled", "order": 95, "description": "Not doing" },
+      { "name": "Duplicate", "type": "canceled", "order": 96, "description": "Duplicate of another issue" }
+    ]
+  },
+  "env": [
+    { "name": "LINEAR_API_KEY", "description": "Fallback when Linear MCP is unavailable (cloud agents, CI). Never commit.", "required": false }
+  ]
+}

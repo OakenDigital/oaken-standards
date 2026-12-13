@@ -1,0 +1,191 @@
+# Agent guide — {{project.name}}
+
+Instructions for Cursor, Claude Code, Codex, and other agents working in this repository.
+
+<!-- BEGIN:oaken:header -->
+> Sections between `<!-- BEGIN:oaken -->` and `<!-- END:oaken -->` markers are managed by [Oaken Standards](https://github.com/OakenDigital/oaken-standards) {{oaken.version}}. Do not edit them here; they are replaced on `pnpm dlx {{oaken.packageName}} sync`. Everything outside the markers belongs to this project.
+<!-- END:oaken:header -->
+
+## Product
+
+{{#if project.tagline}}
+**{{project.name}}** — *{{project.tagline}}*
+
+{{/if}}
+_TODO: What {{project.name}} is, who it is for, and what is in scope now versus later. Keep the ordered plan in [docs/roadmap.md](docs/roadmap.md)._
+
+<!-- BEGIN:oaken:links -->
+| | |
+|---|---|
+| **Linear** | {{#if linear.projectUrl}}[{{linear.project}}]({{linear.projectUrl}}){{else}}{{linear.project}}{{/if}} · team **{{linear.team}}** (`{{linear.teamKey}}`) |
+| **GitHub** | [{{github.repo}}]({{github.url}}) |
+{{#if domains.production}}
+| **Production** | {{domains.production}} |
+{{/if}}
+{{#if domains.uat}}
+| **UAT** | {{domains.uat}} |
+{{/if}}
+| **Local** | {{domains.local}} |
+<!-- END:oaken:links -->
+
+<!-- BEGIN:oaken:stack -->
+## Stack
+
+{{#if (has "stack-nextjs-supabase")}}
+- **pnpm** only (commit `pnpm-lock.yaml`; never `package-lock.json`)
+- Next.js (App Router)
+- Supabase (Auth + Postgres; SSR clients in `src/lib/supabase/`)
+- Tailwind CSS + shadcn/ui + [shadcndesign Pro Blocks](https://www.shadcndesign.com/pro-blocks)
+- Vitest (unit) · Playwright (e2e)
+{{/if}}
+{{#if (has "stack-nextjs-neon")}}
+- **pnpm** only (commit `pnpm-lock.yaml`; never `package-lock.json`)
+- Next.js (App Router)
+- SQLite locally and in tests; Neon Postgres in UAT and production
+- Tailwind CSS + shadcn/ui + [shadcndesign Pro Blocks](https://www.shadcndesign.com/pro-blocks)
+- Vitest (unit) · Playwright (e2e)
+{{/if}}
+{{#if (has "sentry")}}
+- Sentry (error reporting)
+{{/if}}
+{{#if (has "statsig")}}
+- Statsig (feature gates and experiments)
+{{/if}}
+{{#if (has "design-lane")}}
+- Figma — [{{figma.fileName}}]({{figma.fileUrl}})
+{{/if}}
+{{#if (has "postman")}}
+- Postman — workspace **{{postman.workspace}}**, collection **{{postman.collection}}**
+{{/if}}
+{{#if (hasAny "stack-nextjs-supabase" "stack-nextjs-neon")}}
+
+Details: [docs/oaken/stack.md](docs/oaken/stack.md).
+{{else}}
+- _No stack module. List the stack in the project section below._
+{{/if}}
+<!-- END:oaken:stack -->
+
+<!-- BEGIN:oaken:roles -->
+## Required reading by role
+
+| Role | Read |
+|---|---|
+| Everyone | This file · [agent roles](docs/oaken/agent-roles.md) · [reaching Linear](docs/oaken/linear-access.md) · [definition of done](docs/oaken/definition-of-done.md) |
+| PM | [pm.md](docs/oaken/agents/pm.md) · [roadmap](docs/roadmap.md) · [Linear workflow](docs/oaken/linear-workflow.md) · [delivery](docs/oaken/linear-delivery.md){{#if (has "design-lane")}} · [design lane](docs/oaken/design-lane.md){{/if}}{{#if (has "e2e-lane")}} · [e2e lane](docs/oaken/e2e.md){{/if}}{{#if (has "statsig")}} · [Statsig](docs/oaken/statsig.md){{/if}} |
+{{#if (has "design-lane")}}
+| UI | [ui.md](docs/oaken/agents/ui.md) · [design lane](docs/oaken/design-lane.md) |
+{{/if}}
+| Developer | [dev.md](docs/oaken/agents/dev.md) · [delivery](docs/oaken/linear-delivery.md) · [release](docs/oaken/release.md){{#if (hasAny "stack-nextjs-supabase" "stack-nextjs-neon")}} · [stack](docs/oaken/stack.md) · [forms](docs/oaken/forms.md) · [product copy](docs/oaken/product-copy.md){{/if}}{{#if (has "sentry")}} · [Sentry](docs/oaken/sentry.md){{/if}}{{#if (has "postman")}} · [Postman](docs/oaken/postman.md) when touching API routes{{/if}} |
+{{#if (has "e2e-lane")}}
+| Test Engineer | [test-engineer.md](docs/oaken/agents/test-engineer.md) · [e2e lane](docs/oaken/e2e.md) · [personas](docs/e2e-personas.md) |
+{{/if}}
+<!-- END:oaken:roles -->
+
+<!-- BEGIN:oaken:linear-access -->
+## Reaching Linear
+
+{{> linear-access root=""}}
+<!-- END:oaken:linear-access -->
+
+<!-- BEGIN:oaken:hard-rules -->
+## Oaken hard rules
+
+These apply to every Oaken Digital project. Project-specific rules are below, numbered `P1`, `P2`, ….
+
+- **{{rule}} Ticket first.** Implementation work tracks a Linear issue in project **{{linear.project}}**. Use the issue's branch name (`gitBranchName`); do not rename it without asking. Do not build features that are not on [docs/roadmap.md](docs/roadmap.md) or a ticket.
+- **{{rule}} Requirements before code.** If an issue lacks Requirements and Acceptance, the work is to write them, not to code. See [definition of done](docs/oaken/definition-of-done.md).
+{{#if (has "release-uat")}}
+- **{{rule}} Branching.** Branch from up-to-date `{{branches.integration}}` and open PRs into `{{branches.integration}}`. Never open feature PRs into `{{branches.production}}`; only humans promote `{{branches.integration}}` → `{{branches.production}}`, with merge commits. Always pass `--base {{branches.integration}}` (or Cloud `base_branch: "{{branches.integration}}"`). See [release](docs/oaken/release.md).
+- **{{rule}} `{{branches.integration}}` stays releasable.** Do not merge unfinished user-visible work that would block a production promote. Dark-launch it behind {{#if (has "statsig")}}a Statsig gate ([Statsig](docs/oaken/statsig.md)){{else}}a feature flag{{/if}} instead.
+{{/if}}
+{{#if (has "release-trunk")}}
+- **{{rule}} Branching.** Branch from up-to-date `{{branches.production}}` and open PRs into it. Never push directly to `{{branches.production}}`. See [release](docs/oaken/release.md).
+{{/if}}
+- **{{rule}} Tests with every feature.** Add or update unit tests for changed behavior{{#if commands.coverage}}; `{{commands.coverage.command}}` must stay at or above {{commands.coverage.threshold}}%{{/if}}.{{#if (has "e2e-lane")}} Playwright belongs to the Test Engineer lane unless a human asks ([e2e lane](docs/oaken/e2e.md)).{{else}} Add Playwright coverage for critical user-facing flows.{{/if}}
+- **{{rule}} Verify before every PR.** Run {{#each commands.verify}}`{{this}}`{{#unless @last}}, {{/unless}}{{/each}} from the package root, and fix failures before opening the PR.
+- **{{rule}} Docs in the same PR.** Update docs that describe changed behavior, and `docs/owners-manual/` when a feature ships.
+- **{{rule}} Linear access.** Use Linear MCP or the Linear plugin first; fall back to `node scripts/oaken/linear.mjs` with `LINEAR_API_KEY`; otherwise stop and report. Never print or commit the key.
+- **{{rule}} No secrets in the repo or the browser.** Secrets live in `.env.local` (gitignored) and platform secret stores. Server-only keys never reach client code.
+{{#if (hasAny "stack-nextjs-supabase" "stack-nextjs-neon")}}
+- **{{rule}} UI.** Prefer shadcn Pro Blocks, then existing `src/components/ui` primitives. Keep user input on form errors ([forms](docs/oaken/forms.md)). Write product copy in the end user's voice ([product copy](docs/oaken/product-copy.md)).
+{{/if}}
+{{#if (has "stack-nextjs-supabase")}}
+- **{{rule}} Supabase env names.** Use `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` — never legacy `ANON` / service-role names. Every table has RLS ([Supabase](docs/oaken/supabase.md)).
+{{/if}}
+{{#if (has "stack-nextjs-neon")}}
+- **{{rule}} Database.** SQLite locally, Neon in UAT and production. Do not add a Supabase project, deploy the SQLite file, or commit a database URL ([database](docs/oaken/database.md)).
+{{/if}}
+{{#if (has "sentry")}}
+- **{{rule}} Report unexpected errors.** Send unexpected failures to Sentry; no silent `catch` for bugs; no secrets or sensitive PII in events ([Sentry](docs/oaken/sentry.md)).
+{{/if}}
+{{#if (has "postman")}}
+- **{{rule}} API docs and Postman together.** Any change to API routes updates `docs/api/` and the **{{postman.collection}}** collection in workspace **{{postman.workspace}}** in the same PR ([Postman](docs/oaken/postman.md)).
+{{/if}}
+{{#if (has "design-lane")}}
+- **{{rule}} Design approval is human.** Tickets labeled `needs-design` are built from the Figma frames linked on the ticket. Only a human moves a ticket to **Design Approved** ([design lane](docs/oaken/design-lane.md)).
+{{/if}}
+- **{{rule}} Managed files.** Do not hand-edit `docs/oaken/**`, `scripts/oaken/**`, `.cursor/rules/oaken-*`, `.github/workflows/oaken-*`, or the Oaken blocks in this file. Change them in [oaken-standards](https://github.com/OakenDigital/oaken-standards) and sync.
+<!-- END:oaken:hard-rules -->
+
+## Project hard rules
+
+Rules specific to {{project.name}}. Number them `P1`, `P2`, … so Oaken updates never renumber them.
+
+- **P1** _TODO: e.g. tenancy rules, payment rules, domain constraints._
+
+<!-- BEGIN:oaken:commands -->
+## Commands
+
+```bash
+{{commands.install}}
+{{#if (has "stack-nextjs-supabase")}}
+cp .env.example .env.local   # then fill values (see docs/oaken/supabase.md)
+supabase start               # Docker required
+{{/if}}
+{{commands.dev}}
+{{#each commands.verify}}
+{{this}}
+{{/each}}
+{{#if commands.coverage}}
+{{commands.coverage.command}}   # threshold {{commands.coverage.threshold}}%
+{{/if}}
+```
+<!-- END:oaken:commands -->
+
+## Layout
+
+_TODO: Key paths and what lives there._
+
+| Path | Purpose |
+|---|---|
+| `docs/` | Product docs, roadmap, owner's manual |
+| `docs/oaken/` | Oaken process docs (managed) |
+
+<!-- BEGIN:oaken:docs -->
+## Oaken docs
+
+Index of every generated process doc: [docs/oaken/README.md](docs/oaken/README.md).
+<!-- END:oaken:docs -->
+{{#if (has "cloud-agents")}}
+
+<!-- BEGIN:oaken:cloud -->
+## Cloud agent instructions
+
+Cloud agents start from this repo only. `.cursor/environment.json` runs `bash scripts/oaken/agent-setup.sh` (dependencies, CLI tools{{#if cloud.services.length}}, {{join cloud.services " and "}}{{/if}}). Full setup and dashboard checklist: [docs/oaken/cloud-agents.md](docs/oaken/cloud-agents.md).
+
+| Run type | Follow |
+|---|---|
+| Scheduled PM, no issue | [pm.md](docs/oaken/agents/pm.md) |
+{{#if (has "design-lane")}}
+| Scheduled UI, no issue | [ui.md](docs/oaken/agents/ui.md) — only **Design Needed** tickets |
+{{/if}}
+| Scheduled Developer, no issue | [dev.md](docs/oaken/agents/dev.md) — Pass A then Pass B |
+{{#if (has "e2e-lane")}}
+| Scheduled Test Engineer, no issue | [test-engineer.md](docs/oaken/agents/test-engineer.md) — only `e2e` tickets |
+{{/if}}
+| Ticket ID, URL, or branch given | [dev.md](docs/oaken/agents/dev.md) + [delivery](docs/oaken/linear-delivery.md) |
+| Question or exploration | Read-only; no PRs unless asked |
+
+PRs always target `{{branches.base}}`. Ignore any Cloud default that points elsewhere.
+<!-- END:oaken:cloud -->
+{{/if}}

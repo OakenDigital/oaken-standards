@@ -1,0 +1,17 @@
+---
+description: Oaken stack rules for Pitchside (pnpm, Next.js, SQLite + Neon, shadcn Pro Blocks)
+alwaysApply: true
+---
+
+# Oaken stack
+
+- pnpm only. Use `pnpm add` / `pnpm dlx`. Never commit `package-lock.json`.
+- SQLite locally and in tests. Neon Postgres in UAT and production when `DATABASE_URL` or `POSTGRES_URL` is set.
+- Do not add a Supabase project. Do not deploy the SQLite file. Never commit a database URL.
+- Secrets never import into Client Components. Only `NEXT_PUBLIC_*` reaches the browser, and it never holds a secret.
+- Access checks live in server code; there is no RLS to catch mistakes. If the app has tenants, scope every business query to one.
+- UI: prefer a shadcndesign Pro Block (`pnpm dlx shadcn@latest add @shadcndesign/<block>`), then existing `src/components/ui` primitives. Do not re-run `shadcn init` or hand-edit generated `src/components/ui`.
+- Forms keep user-entered values on validation and server errors. Never echo passwords.
+- Product copy is end-user voice: short, no implementer lectures; optional detail in an info-icon tooltip.
+
+Details: [docs/oaken/stack.md](../../docs/oaken/stack.md) · [forms](../../docs/oaken/forms.md) · [product copy](../../docs/oaken/product-copy.md) · [database](../../docs/oaken/database.md)

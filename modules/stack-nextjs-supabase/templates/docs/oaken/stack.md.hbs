@@ -1,0 +1,59 @@
+# Stack — {{project.name}}
+
+The Oaken default stack. Project-specific services (email, payments, and so on) are listed in [AGENTS.md](../../AGENTS.md).
+
+| Layer | Choice |
+|---|---|
+| Package manager | pnpm |
+| App | Next.js App Router |
+| Auth and database | Supabase (Postgres, Auth, RLS): [supabase.md](./supabase.md) |
+| UI | Tailwind CSS, shadcn/ui, shadcndesign Pro Blocks |
+| Unit tests | Vitest |
+| End-to-end tests | Playwright |
+| Hosting | Vercel |
+{{#if (has "sentry")}}
+| Errors | Sentry: [sentry.md](./sentry.md) |
+{{/if}}
+{{#if (has "statsig")}}
+| Feature gates and experiments | Statsig: [statsig.md](./statsig.md) |
+{{/if}}
+{{#if (has "postman")}}
+| API docs | `docs/api/` and Postman: [postman.md](./postman.md) |
+{{/if}}
+
+## Supabase clients
+
+SSR clients live in `src/lib/supabase/`:
+
+| Client | Key | Use from |
+|---|---|---|
+| Browser | Publishable key | Client Components |
+| Server | Publishable key + user session cookies | Server Components, Server Actions, Route Handlers |
+| Proxy / middleware | Publishable key | Session refresh and route protection |
+| Admin | Secret key; **bypasses RLS** | Trusted server-only code. Never import it into client code |
+
+Prefer the user-scoped server client for tenant data so RLS applies. Use the admin client only for the cases listed in [supabase.md](./supabase.md#secret-key-client).
+
+## Env naming
+
+| Use | Never use |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | — |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`) | `NEXT_PUBLIC_SUPABASE_ANON_KEY` or any legacy `ANON` name |
+| `SUPABASE_SECRET_KEY` (`sb_secret_…`), server only | `SUPABASE_SERVICE_ROLE_KEY` or any legacy service-role name |
+| `NEXT_PUBLIC_SITE_URL` | Hard-coded hosts for auth redirects and links |
+
+`NEXT_PUBLIC_SITE_URL` is `{{domains.local}}` locally{{#if domains.uat}}, `{{domains.uat}}` in UAT{{/if}}{{#if domains.production}}, and `{{domains.production}}` in production{{/if}}.
+
+The local Supabase MCP server (`{{supabase.localUrl}}/mcp`) belongs in Cursor MCP config (`.cursor/mcp.json` or user settings), **not** in `.env` files.
+
+{{> web-stack}}
+
+## Related
+
+- [AGENTS.md](../../AGENTS.md)
+- [supabase.md](./supabase.md) · [forms.md](./forms.md) · [product-copy.md](./product-copy.md)
+- [definition-of-done.md](./definition-of-done.md)
+{{#if (has "e2e-lane")}}
+- [e2e.md](./e2e.md)
+{{/if}}

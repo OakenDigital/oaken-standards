@@ -1,0 +1,10 @@
+{
+  "id": "postman",
+  "title": "Postman API docs",
+  "description": "In-repo API catalog and Postman collection change in the same PR as any API route",
+  "requiresConfig": ["postman.workspace", "postman.workspaceId", "postman.collection"],
+  "files": [
+    { "template": "docs/oaken/postman.md.hbs", "target": "docs/oaken/postman.md", "class": "managed" },
+    { "template": "docs/api/README.md.hbs", "target": "docs/api/README.md", "class": "scaffold" }
+  ]
+}

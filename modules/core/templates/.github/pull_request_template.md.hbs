@@ -1,0 +1,30 @@
+## Linear
+
+Fixes {{linear.teamKey}}-
+
+## Summary
+
+-
+
+## Test plan
+
+{{#each commands.verify}}
+- [ ] `{{this}}`
+{{/each}}
+{{#if commands.coverage}}
+- [ ] `{{commands.coverage.command}}` (≥ {{commands.coverage.threshold}}%)
+{{/if}}
+
+## Docs
+
+- [ ] Docs updated for changed behavior (or N/A)
+- [ ] `docs/owners-manual/` updated if this ships a feature (or N/A)
+{{#if (has "postman")}}
+- [ ] `docs/api/` and Postman **{{postman.collection}}** updated for API changes (or N/A)
+{{/if}}
+{{#if (has "stack-nextjs-supabase")}}
+- [ ] Migrations: production needs `supabase db push` after release (or N/A)
+{{/if}}
+{{#if (has "statsig")}}
+- [ ] Unfinished user-visible work is behind a Statsig gate (or N/A)
+{{/if}}

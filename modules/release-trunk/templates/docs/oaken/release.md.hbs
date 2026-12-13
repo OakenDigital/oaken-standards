@@ -1,0 +1,37 @@
+# Release flow — trunk ({{branches.production}})
+
+How code reaches production in {{project.name}}. Ticket steps are in [linear-delivery.md](linear-delivery.md).
+
+## Branches
+
+| Branch | Role | Who merges into it | Merge method |
+|---|---|---|---|
+| `{{branches.production}}` | Production and integration | Everyone, by PR | Squash is fine |
+
+- Branch from an up-to-date `{{branches.production}}`.
+- Open every PR **into `{{branches.production}}`**.
+- **Never push directly to `{{branches.production}}`.**
+
+```bash
+git fetch origin
+git checkout {{branches.production}}
+git pull origin {{branches.production}}
+git checkout -b <gitBranchName>
+# ... work, commit ...
+git push -u origin HEAD
+gh pr create --base {{branches.base}} --title "<ISSUE-ID>: <summary>" --body "..."
+```
+
+**Agents:** always pass `--base {{branches.base}}` to `gh pr create`, or `base_branch: "{{branches.base}}"` in Cursor Cloud (`ManagePullRequest`).
+
+## GitHub setup (once per repo)
+
+In **Settings → Rules → Rulesets**, add a branch ruleset for `{{branches.production}}`: require a pull request, require the project's CI checks, restrict deletions, block force pushes.
+
+## Keeping {{branches.production}} releasable
+
+Every merge into `{{branches.production}}` can ship. Merge only finished work, including docs and tests.
+
+- Put unfinished, user-visible work behind a feature flag that is off in production.{{#if (has "statsig")}} See [statsig.md](statsig.md).{{/if}}
+- Keep database migrations and API shapes backward compatible, so the old code keeps working while a migration is applied.
+- A deploy does not apply database migrations. Apply them by hand after merge.{{#if (has "stack-nextjs-supabase")}} See [supabase.md](supabase.md).{{else if (has "stack-nextjs-neon")}} See [database.md](database.md).{{/if}} Say in the PR body when a change includes one.

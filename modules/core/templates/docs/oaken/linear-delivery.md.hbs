@@ -1,0 +1,118 @@
+# Linear delivery — {{project.name}}
+
+How a Developer takes a **Dev Ready** issue to **Done**. Linear commands below show the Linear MCP tool first and the `node scripts/oaken/linear.mjs` fallback second ([linear-access.md](linear-access.md)).
+{{#if (has "design-lane")}}
+
+If the issue is labeled `needs-design`, **Dev Ready** means a human already set **Design Approved** and the issue links the Figma frames. Build from those frames ([design-lane.md](design-lane.md)). Never pick **Design Needed**, **Design Review**, or **Design Approved**.
+{{/if}}
+
+## 1. Read the issue
+
+`get_issue` (MCP) or `node scripts/oaken/linear.mjs issue {{linear.teamKey}}-123`. Capture:
+
+- Requirements and Acceptance
+- Parent epic
+- `gitBranchName` — use it; do not rename without asking
+{{#if (has "design-lane")}}
+- Figma page and frame links when `needs-design`
+{{/if}}
+
+Move the issue to **In Progress**: `save_issue` with the new state, or `node scripts/oaken/linear.mjs move {{linear.teamKey}}-123 "In Progress"`.
+
+## 2. Branch
+
+```bash
+git fetch origin
+git checkout {{branches.base}}
+git pull origin {{branches.base}}
+git checkout -b <gitBranchName>   # or check out and update the existing branch
+```
+
+## 3. Implement
+
+- Meet the Acceptance; avoid drive-by refactors.
+- Follow [AGENTS.md](../../AGENTS.md) hard rules{{#if (hasAny "stack-nextjs-supabase" "stack-nextjs-neon")}}, [stack.md](stack.md), [forms.md](forms.md), and [product-copy.md](product-copy.md){{/if}}.
+{{#if (has "stack-nextjs-supabase")}}
+- Schema and RLS changes go in `supabase/migrations/` with clear names. Deploys do not apply migrations; see [supabase.md](supabase.md) and call it out in the PR body.
+{{/if}}
+{{#if (has "sentry")}}
+- Report unexpected failures to Sentry; never swallow bugs in an empty `catch` ([sentry.md](sentry.md)).
+{{/if}}
+{{#if (has "postman")}}
+- API route changes update `docs/api/` and the **{{postman.collection}}** Postman collection in the same PR ([postman.md](postman.md#keeping-repo-and-postman-in-sync)).
+{{/if}}
+{{#if (has "statsig")}}
+- Unfinished user-visible work merges behind a Statsig gate so `{{branches.base}}` stays releasable ([statsig.md](statsig.md)).
+{{/if}}
+{{#if (has "e2e-lane")}}
+- If the feature has `needs-e2e`, add stable `data-testid` selectors. Do not write Playwright ([e2e.md](e2e.md)).
+{{/if}}
+
+## 4. Test
+
+- Add or update unit tests for changed behavior.
+{{#if commands.coverage}}
+- Run `{{commands.coverage.command}}`; keep coverage at or above {{commands.coverage.threshold}}%.
+{{/if}}
+
+## 5. Verify
+
+```bash
+{{#each commands.verify}}
+{{this}}
+{{/each}}
+```
+
+## 6. Docs
+
+Update docs that describe changed behavior (`README.md`, `docs/**`, project sections of `AGENTS.md`). When a feature ships, update `docs/owners-manual/`.
+
+## 7. Pull request
+
+```bash
+git push -u origin HEAD
+gh pr create --base {{branches.base}} --title "{{linear.teamKey}}-123: <short summary>" --body "Fixes {{linear.teamKey}}-123 …"
+```
+
+Cloud agents: set `base_branch: "{{branches.base}}"` and ignore any default that points elsewhere.
+
+- **Title:** `{{linear.teamKey}}-123: <short summary>`
+- **Body:** summary, test plan (commands run), docs touched, Linear link (`Fixes {{linear.teamKey}}-123`)
+- Move the issue to **Dev Complete** when the branch is pushed, then **In Review** when the PR is open.
+- Put the PR URL on the issue: attach it via `save_issue` links or `save_comment` (MCP), or `node scripts/oaken/linear.mjs link {{linear.teamKey}}-123 <pr-url>`.
+
+After the PR merges and the work is accepted, the issue moves to **Done**.{{#if (has "release-uat")}} Production is a separate `{{branches.integration}}` → `{{branches.production}}` promote by a human ([release.md](release.md)).{{/if}}
+
+## Issue template
+
+Use this for every new issue:
+
+```markdown
+## Goal
+…
+
+## Requirements
+- …
+- Docs: link to the relevant docs/ page
+
+## Acceptance
+- [ ] …
+- [ ] Unit tests cover the new behavior
+- [ ] {{join commands.verify ", "}} pass
+{{#if (has "design-lane")}}
+- [ ] Label: `needs-design` or `design-exempt` (PM, before leaving Todo)
+{{/if}}
+{{#if (has "e2e-lane")}}
+- [ ] Label: `needs-e2e` or `e2e-exempt` (PM, at Dev Ready groom)
+{{/if}}
+{{#if (has "statsig")}}
+- [ ] Statsig: gate / experiment / rollout / N/A + reason
+{{/if}}
+
+## Non-goals
+…
+```
+
+## Branch names
+
+Prefer Linear's `gitBranchName`. Cloud agents without an assigned branch may use their own prefix (for example `cursor/…`); the PR must still link the issue.

@@ -1,0 +1,42 @@
+# Stack — {{project.name}}
+
+Next.js with SQLite locally and Neon Postgres in hosted environments. **This project does not use Supabase.** Project-specific services are listed in [AGENTS.md](../../AGENTS.md).
+
+| Layer | Choice |
+|---|---|
+| Package manager | pnpm |
+| App | Next.js App Router |
+| Database | SQLite locally and in tests; Neon Postgres in UAT and production: [database.md](./database.md) |
+| UI | Tailwind CSS, shadcn/ui, shadcndesign Pro Blocks |
+| Unit tests | Vitest |
+| End-to-end tests | Playwright |
+| Hosting | Vercel |
+{{#if (has "sentry")}}
+| Errors | Sentry: [sentry.md](./sentry.md) |
+{{/if}}
+{{#if (has "statsig")}}
+| Feature gates and experiments | Statsig: [statsig.md](./statsig.md) |
+{{/if}}
+{{#if (has "postman")}}
+| API docs | `docs/api/` and Postman: [postman.md](./postman.md) |
+{{/if}}
+
+## Database access
+
+- All database access goes through one server-only module that picks the driver: Neon when `DATABASE_URL` or `POSTGRES_URL` is set, SQLite otherwise.
+- Never import the database client into Client Components.
+- Do not add a Supabase project or Supabase client packages.
+- Never commit a database URL. Hosted URLs live in Vercel project settings; a local override lives in `.env.local`.
+
+`NEXT_PUBLIC_SITE_URL` is `{{domains.local}}` locally{{#if domains.uat}}, `{{domains.uat}}` in UAT{{/if}}{{#if domains.production}}, and `{{domains.production}}` in production{{/if}}.
+
+{{> web-stack}}
+
+## Related
+
+- [AGENTS.md](../../AGENTS.md)
+- [database.md](./database.md) · [forms.md](./forms.md) · [product-copy.md](./product-copy.md)
+- [definition-of-done.md](./definition-of-done.md)
+{{#if (has "e2e-lane")}}
+- [e2e.md](./e2e.md)
+{{/if}}

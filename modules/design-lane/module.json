@@ -1,0 +1,22 @@
+{
+  "id": "design-lane",
+  "title": "Design lane (Figma)",
+  "description": "UI agent designs in Figma for needs-design tickets; a human approves before Dev Ready",
+  "requiresConfig": ["figma.fileUrl"],
+  "files": [
+    { "template": "docs/oaken/design-lane.md.hbs", "target": "docs/oaken/design-lane.md", "class": "managed" },
+    { "template": "docs/oaken/agents/ui.md.hbs", "target": "docs/oaken/agents/ui.md", "class": "managed" },
+    { "template": "docs/oaken/agents/ui-cron-prompt.md.hbs", "target": "docs/oaken/agents/ui-cron-prompt.md", "class": "managed" }
+  ],
+  "linear": {
+    "statuses": [
+      { "name": "Design Needed", "type": "unstarted", "order": 30, "description": "needs-design; queued for the UI agent" },
+      { "name": "Design Review", "type": "started", "order": 40, "description": "Figma posted; waiting on a human" },
+      { "name": "Design Approved", "type": "unstarted", "order": 50, "description": "Human approved; queued for the PM Dev Ready groom" }
+    ],
+    "labels": [
+      { "name": "needs-design", "color": "#a259ff", "description": "Figma design required before Dev Ready" },
+      { "name": "design-exempt", "color": "#bec2c8", "description": "No Figma work needed" }
+    ]
+  }
+}

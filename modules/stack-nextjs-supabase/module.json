@@ -1,0 +1,20 @@
+{
+  "id": "stack-nextjs-supabase",
+  "title": "Stack: Next.js + Supabase",
+  "description": "Oaken default: pnpm, Next.js App Router, Supabase, Tailwind, shadcn + Pro Blocks, Vitest, Playwright",
+  "group": "stack",
+  "files": [
+    { "template": "docs/oaken/stack.md.hbs", "target": "docs/oaken/stack.md", "class": "managed" },
+    { "template": "docs/oaken/supabase.md.hbs", "target": "docs/oaken/supabase.md", "class": "managed" },
+    { "template": "../../_shared/web/forms.md.hbs", "target": "docs/oaken/forms.md", "class": "managed" },
+    { "template": "../../_shared/web/product-copy.md.hbs", "target": "docs/oaken/product-copy.md", "class": "managed" },
+    { "template": ".cursor/rules/oaken-stack.mdc.hbs", "target": ".cursor/rules/oaken-stack.mdc", "class": "managed" }
+  ],
+  "env": [
+    { "name": "NEXT_PUBLIC_SUPABASE_URL", "description": "Supabase API URL", "public": true, "required": true },
+    { "name": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "description": "Supabase publishable key (sb_publishable_…)", "public": true, "required": true },
+    { "name": "SUPABASE_SECRET_KEY", "description": "Supabase secret key (sb_secret_…); server only", "required": true },
+    { "name": "NEXT_PUBLIC_SITE_URL", "description": "Public site URL for auth redirects and links", "public": true, "required": true }
+  ],
+  "cliTools": ["supabase"]
+}

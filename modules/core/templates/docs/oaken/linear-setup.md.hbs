@@ -1,0 +1,46 @@
+# Linear setup — {{project.name}}
+
+The statuses and labels this project's workflow needs in team **{{linear.team}}** (`{{linear.teamKey}}`). Statuses are team-wide, so projects in the same team share them.
+
+## Required statuses (in workflow order)
+
+| Status | Type | Meaning |
+|---|---|---|
+{{#each linearCatalog.statuses}}
+| {{name}} | {{type}} | {{description}} |
+{{/each}}
+{{#if linearCatalog.labels.length}}
+
+## Required labels
+
+| Label | Color | Meaning |
+|---|---|---|
+{{#each linearCatalog.labels}}
+| `{{name}}` | `{{color}}` | {{description}} |
+{{/each}}
+{{/if}}
+
+## How to create them
+
+Pick the first option you can use.
+
+### 1. Agent with Linear MCP (preferred)
+
+Paste this into an agent that has Linear MCP or the Linear plugin (Cursor, Claude Code, Codex). It checks what exists and creates missing labels. Linear MCP cannot create statuses, so the agent reports any missing statuses. You can also print this prompt with `pnpm dlx {{oaken.packageName}} linear-setup --prompt`.
+
+```text
+{{> linear-setup-prompt}}
+```
+
+### 2. Linear API key (fallback)
+
+```bash
+LINEAR_API_KEY=lin_api_… pnpm dlx {{oaken.packageName}} linear-setup --dry-run   # preview
+LINEAR_API_KEY=lin_api_… pnpm dlx {{oaken.packageName}} linear-setup             # create
+```
+
+Creates missing statuses and labels through Linear's API. Creating statuses may require a Linear admin. Anything it cannot create is listed for option 3.
+
+### 3. By hand
+
+In Linear: **{{linear.team}} → Settings → Workflow** for statuses (place them in the order above), and **Settings → Labels** for labels.

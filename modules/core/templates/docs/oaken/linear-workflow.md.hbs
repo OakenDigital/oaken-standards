@@ -1,0 +1,75 @@
+# Linear workflow — {{project.name}}
+
+Team **{{linear.team}}** (`{{linear.teamKey}}`) · project {{#if linear.projectUrl}}[{{linear.project}}]({{linear.projectUrl}}){{else}}**{{linear.project}}**{{/if}}
+
+## Issue states
+
+| State | Type | Meaning |
+|---|---|---|
+{{#each linearCatalog.statuses}}
+| **{{name}}** | {{type}} | {{description}} |
+{{/each}}
+
+Statuses are team-wide. If any are missing, follow [linear-setup.md](linear-setup.md).
+
+## Who moves what
+
+| Actor | Transitions |
+|---|---|
+| **PM** | Backlog → Todo. {{#if (has "design-lane")}}Features: apply `needs-design` or `design-exempt` before leaving Todo; `needs-design` → **Design Needed**. After **Design Approved**, groom → **Dev Ready**. `design-exempt` work goes straight to the Dev Ready groom. {{else}}Groom Todo → **Dev Ready** when Requirements and Acceptance are buildable. {{/if}}{{#if (has "e2e-lane")}}After a `needs-e2e` feature is **Done**, create its `E2E:` child in **Dev Ready**.{{/if}} |
+{{#if (has "design-lane")}}
+| **UI agent** | **Design Needed** → (Figma + links on the issue) → **Design Review**. Stops there. |
+| **Human** | **Design Review → Design Approved** only. Agents must not. |
+{{/if}}
+| **Developer** | **Dev Ready** → **In Progress** → **Dev Complete** (pushed) → **In Review** (PR open) → **Done** after merge and acceptance.{{#if (has "e2e-lane")}} Skips `e2e` tickets.{{/if}}{{#if (has "design-lane")}} Never picks design-lane states.{{/if}} |
+{{#if (has "e2e-lane")}}
+| **Test Engineer** | Only `e2e` / `E2E:` tickets: **Dev Ready** → **In Progress** → **In Review** → **Done**. |
+{{/if}}
+| **Reviewer** | May comment while **In Review**; does not skip acceptance. |
+{{#if linearCatalog.labels.length}}
+
+## Labels
+
+| Label | Meaning |
+|---|---|
+{{#each linearCatalog.labels}}
+| `{{name}}` | {{description}} |
+{{/each}}
+{{/if}}
+{{#if (has "design-lane")}}
+
+### Design grooming (two passes)
+
+1. **Design groom** (Todo → Design Needed): user-facing Requirements and enough Acceptance for a designer; apply `needs-design`.
+2. **Dev groom** (Design Approved → Dev Ready): confirm Figma links cover the feature{{#if (has "e2e-lane")}}; apply `needs-e2e` or `e2e-exempt`{{/if}}{{#if (has "statsig")}}; record the Statsig decision ([statsig.md](statsig.md#pm-grooming)){{/if}}; tighten Acceptance; set **Dev Ready**.
+
+Details: [design-lane.md](design-lane.md).
+{{/if}}
+
+## Queueing work for agents
+
+- The issue is in project **{{linear.project}}**, under the right epic when one exists.
+- The description has **Requirements** and **Acceptance** (template in [linear-delivery.md](linear-delivery.md#issue-template)).
+{{#if (has "design-lane")}}
+- Features carry `needs-design` or `design-exempt`. `needs-design` waits in **Design Needed** until a human sets **Design Approved**.
+{{/if}}
+{{#if (has "e2e-lane")}}
+- Features carry `needs-e2e` or `e2e-exempt` by the Dev Ready groom.
+{{/if}}
+{{#if (has "statsig")}}
+- Features have a recorded Statsig decision ([statsig.md](statsig.md#pm-grooming)).
+{{/if}}
+- Set **Dev Ready** only when the slice is buildable in one PR.
+
+## Avoiding duplicates
+
+Before creating an issue, search the project: `list_issues` with a keyword query (Linear MCP), or `node scripts/oaken/linear.mjs list --limit 100` and scan titles. Also check [docs/roadmap.md](../roadmap.md).
+
+## Priority
+
+| Priority | Use for |
+|---|---|
+| Urgent | Production is broken or blocked |
+| High | On the current roadmap critical path |
+| Medium | Important, not on the critical path |
+| Low | Later |

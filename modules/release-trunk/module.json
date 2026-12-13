@@ -1,0 +1,7 @@
+{
+  "id": "release-trunk",
+  "title": "Release: trunk (main)",
+  "description": "Feature PRs straight into main; for prototypes and small tools",
+  "group": "release",
+  "files": [{ "template": "docs/oaken/release.md.hbs", "target": "docs/oaken/release.md", "class": "managed" }]
+}

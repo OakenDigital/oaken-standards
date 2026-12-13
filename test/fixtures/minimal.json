@@ -1,0 +1,6 @@
+{
+  "project": { "name": "Tiny Tool" },
+  "github": { "repo": "example-org/tiny-tool" },
+  "linear": { "team": "Example Team", "teamKey": "EXM", "project": "Tiny Tool" },
+  "modules": ["core", "release-trunk"]
+}
