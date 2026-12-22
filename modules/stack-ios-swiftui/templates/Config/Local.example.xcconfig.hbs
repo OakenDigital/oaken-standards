@@ -1,0 +1,8 @@
+// Copy to Config/Local.xcconfig (gitignored) and fill in, or run: scripts/oaken/ios.sh config
+// `//` starts a comment in xcconfig files, so write URLs as https:/$()/example.com
+// Everything here ships in the app bundle: publishable keys only, never secrets.
+
+{{#each appSettings}}
+// {{description}}
+{{name}} =
+{{/each}}

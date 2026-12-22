@@ -80,6 +80,8 @@ If the issue is not in Design Needed, or is not labeled `needs-design`, comment 
 | Write app code, open feature PRs, change migrations or tests | Developer |
 | Move Design Review → Design Approved | Human only |
 | Move anything to Dev Ready, or change labels | PM |
+{{#unless (eq platform "ios")}}
 | Write Playwright or pick up `e2e` tickets | Test Engineer |
+{{/unless}}
 | Create a new Figma file or design outside [{{figma.fileName}}]({{figma.fileUrl}}) | — |
 | Design work ahead of [roadmap.md](../../roadmap.md) | PM |

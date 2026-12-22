@@ -43,6 +43,14 @@ as_root() {
 
 # --- Node and package manager -------------------------------------------------
 
+{{#if (eq platform "ios")}}
+# The app needs no Node; it is only used by scripts/oaken/linear.mjs.
+if command -v node >/dev/null 2>&1; then
+  log "node $(node --version) available for scripts/oaken/linear.mjs"
+else
+  log "node is not installed. Optional: only needed for scripts/oaken/linear.mjs."
+fi
+{{else}}
 if command -v node >/dev/null 2>&1; then
   current_major="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo "?")"
   if [[ "$current_major" != "$NODE_MAJOR" ]]; then
@@ -63,6 +71,7 @@ if command -v corepack >/dev/null 2>&1; then
 else
   warn "corepack not found; skipping."
 fi
+{{/if}}
 
 # --- Dependencies (the only fatal step) ---------------------------------------
 
@@ -155,7 +164,14 @@ for tool in ${CLI_TOOLS[@]+"${CLI_TOOLS[@]}"}; do
     supabase) install_supabase || true ;;
     gh) install_gh || true ;;
     vercel) install_vercel || true ;;
-    *) warn "Don't know how to install ${tool}; skipping." ;;
+    *)
+      if command -v brew >/dev/null 2>&1; then
+        log "Installing ${tool} with Homebrew"
+        HOMEBREW_NO_AUTO_UPDATE=1 brew install "$tool" || warn "brew install ${tool} failed."
+      else
+        warn "Don't know how to install ${tool}; skipping."
+      fi
+      ;;
   esac
 done
 
@@ -225,6 +241,27 @@ fi
 
 # --- Environment (names only, never values) -----------------------------------
 
+{{#if (eq platform "ios")}}
+# iOS settings are build settings in Config/Local.xcconfig, written from the
+# environment by scripts/oaken/ios.sh config during install.
+LOCAL_CONFIG="Config/Local.xcconfig"
+has_config_key() {
+  [[ -f "$LOCAL_CONFIG" ]] && grep -Eq "^[[:space:]]*${1}[[:space:]]*=[[:space:]]*[^[:space:]]" "$LOCAL_CONFIG"
+}
+
+if [[ ${#REQUIRED_ENV[@]} -gt 0 ]]; then
+  missing=()
+  for key in "${REQUIRED_ENV[@]}"; do
+    has_config_key "$key" || missing+=("$key")
+  done
+  if [[ ${#missing[@]} -gt 0 ]]; then
+    warn "Required keys missing from ${LOCAL_CONFIG}. Add them as secrets, then run scripts/oaken/ios.sh config:"
+    for key in "${missing[@]}"; do printf '  - %s\n' "$key" >&2; done
+  else
+    log "All required keys are present in ${LOCAL_CONFIG}"
+  fi
+fi
+{{else}}
 has_env_key() {
   local key="$1"
   [[ -f .env.local ]] && grep -Eq "^[[:space:]]*(export[[:space:]]+)?${key}=" .env.local
@@ -249,6 +286,7 @@ if [[ ${#REQUIRED_ENV[@]} -gt 0 ]]; then
     log "All required keys are present in .env.local"
   fi
 fi
+{{/if}}
 
 if [[ -n "${LINEAR_API_KEY:-}" ]]; then
   log "LINEAR_API_KEY is set (fallback for node scripts/oaken/linear.mjs)"

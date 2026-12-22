@@ -1,0 +1,10 @@
+// Build settings shared by every configuration of Trail Notes.
+// Keys are declared here with empty values; real values go in Local.xcconfig (gitignored).
+// See docs/oaken/stack.md (Build settings and secrets).
+
+SUPABASE_URL =
+SUPABASE_PUBLISHABLE_KEY =
+SENTRY_DSN =
+STATSIG_CLIENT_KEY =
+
+#include? "Local.xcconfig"

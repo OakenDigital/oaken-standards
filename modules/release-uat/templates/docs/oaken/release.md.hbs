@@ -144,3 +144,7 @@ Cherry-picking to production is for emergencies, not the normal agent path.
 1. Branch from `{{branches.production}}` (for example `hotfix/<short-name>`) and cherry-pick the fix.
 2. The `require-uat-into-main` check fails for this head by design. A repo admin merges with a ruleset bypass and writes why in the PR.
 3. Right away, open a PR from `{{branches.production}}` into `{{branches.integration}}` and merge it with **Create a merge commit**, so the next promote stays clean.
+{{#if (has "stack-ios-swiftui")}}
+
+{{> ios-release}}
+{{/if}}

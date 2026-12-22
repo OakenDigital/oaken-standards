@@ -19,7 +19,7 @@ If the requirements are incomplete, the work is to finish the docs and the issue
 |---|---|
 | **PR** | Merged into `{{branches.base}}` through a pull request. No direct pushes. |
 | **Linear** | PR linked on the issue; Acceptance checked off; state **Done**. |
-| **Tests** | Unit tests cover new behavior{{#if commands.coverage}}; coverage ≥ {{commands.coverage.threshold}}%{{/if}}; CI green.{{#if (has "e2e-lane")}} Playwright follows in an `E2E:` child when the feature has `needs-e2e`.{{else}} Playwright covers critical user-facing flows.{{/if}} |
+| **Tests** | Unit tests cover new behavior{{#if commands.coverage}}; coverage ≥ {{commands.coverage.threshold}}%{{/if}}; CI green.{{#if (has "e2e-lane")}} Playwright follows in an `E2E:` child when the feature has `needs-e2e`.{{else if (eq platform "ios")}} XCUITest covers critical user flows.{{else}} Playwright covers critical user-facing flows.{{/if}} |
 | **Verify** | {{#each commands.verify}}`{{this}}`{{#unless @last}}, {{/unless}}{{/each}} pass. |
 | **Docs** | Docs that describe the behavior are updated. If the build differs from the design doc, the design doc is updated. |
 | **Owner's manual** | `docs/owners-manual/` explains how a shipped feature works for operators and developers. |

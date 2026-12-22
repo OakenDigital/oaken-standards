@@ -3,7 +3,7 @@ import { resolveConfig, validateConfig } from "../src/config.js";
 import { loadManifests } from "../src/manifest.js";
 import { renderProject, type RenderedFile } from "../src/render.js";
 
-export const FIXTURES = ["full", "minimal", "neon-uat"] as const;
+export const FIXTURES = ["full", "minimal", "neon-uat", "ios"] as const;
 export const TEST_VERSION = "0.0.0-test";
 export const manifests = loadManifests();
 

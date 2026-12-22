@@ -1,0 +1,9 @@
+// Build settings shared by every configuration of {{project.name}}.
+// Keys are declared here with empty values; real values go in Local.xcconfig (gitignored).
+// See docs/oaken/stack.md (Build settings and secrets).
+
+{{#each appSettings}}
+{{name}} =
+{{/each}}
+
+#include? "Local.xcconfig"

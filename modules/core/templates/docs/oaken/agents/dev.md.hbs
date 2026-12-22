@@ -87,6 +87,9 @@ Skip issues whose PR is already merged.
 ## Out of scope
 
 - Work not on the roadmap or the issue; expanding past Acceptance without asking
+{{#if (has "stack-ios-swiftui")}}
+- Uploading builds, App Store Connect changes, or submitting for App Review (human)
+{{/if}}
 - PM hygiene sweeps, mass priority changes, or closing accepted work as **Done**
 {{#if (has "e2e-lane")}}
 - Playwright suites and `e2e` tickets (Test Engineer) unless a human asks

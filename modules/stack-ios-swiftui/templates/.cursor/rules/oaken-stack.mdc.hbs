@@ -1,0 +1,18 @@
+---
+description: Oaken stack rules for {{project.name}} (Swift 6, SwiftUI, XcodeGen)
+alwaysApply: true
+---
+
+# Oaken stack
+
+- Edit `project.yml`, then `scripts/oaken/ios.sh generate`. Never hand-edit or commit `*.xcodeproj`; commit `Package.resolved` when it changes.
+- Swift 6 language mode. Fix concurrency warnings instead of silencing them. State in `@MainActor @Observable` models; views stay small.
+- `async`/`await` only; no Combine or completion handlers in new code. No force unwraps or `try!` outside tests and previews.
+- Swift Package Manager only, with a version rule. No CocoaPods or Carthage.
+- Settings come from `Config/*.xcconfig` through `AppConfig`. Everything in the app bundle is public: publishable keys only, never secrets.
+- UI: system components, SF Symbols, Dynamic Type, VoiceOver labels, `.accessibilityIdentifier` on controls UI tests use. Every view has a `#Preview`.
+- Tests: Swift Testing for unit tests, XCUITest for key flows. No network in tests.
+- Before a PR: {{#each commands.verify}}`{{this}}`{{#unless @last}}, {{/unless}}{{/each}}.
+- Agents never upload builds or submit to App Review.
+
+Details: [docs/oaken/stack.md](../../docs/oaken/stack.md) · [iOS UI](../../docs/oaken/ios-ui.md)

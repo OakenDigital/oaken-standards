@@ -1,0 +1,14 @@
+## Shipping the iOS app
+
+Merging code does not reach users. A build reaches users only after a human uploads it and Apple approves it.
+
+| Step | Who |
+|---|---|
+| Archive and upload a build to App Store Connect from `{{#if branches.integration}}{{branches.integration}}{{else}}{{branches.production}}{{/if}}` | Human (or CI the human set up) |
+| TestFlight testing | Human testers |
+| Submit the build{{#if branches.integration}} promoted to `{{branches.production}}`{{/if}} for App Review, and release it | Human only |
+
+- Bump `CURRENT_PROJECT_VERSION` in `project.yml` for every upload, and `MARKETING_VERSION` for every release.
+- Users keep old versions for months. Backend and API changes must keep working for every app version still in use; remove an old path only after a forced update or once usage is gone.
+- Agents never upload builds, change App Store Connect, or submit for review. They prepare the change and the release notes in the PR.
+- Signing certificates, profiles, and App Store Connect API keys never go in the repo. See [stack.md](stack.md).

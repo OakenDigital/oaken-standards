@@ -1,0 +1,12 @@
+// Copy to Config/Local.xcconfig (gitignored) and fill in, or run: scripts/oaken/ios.sh config
+// `//` starts a comment in xcconfig files, so write URLs as https:/$()/example.com
+// Everything here ships in the app bundle: publishable keys only, never secrets.
+
+// Supabase API URL; build setting in Config/Local.xcconfig, read from Info.plist
+SUPABASE_URL =
+// Supabase publishable key (sb_publishable_…); ships in the app bundle
+SUPABASE_PUBLISHABLE_KEY =
+// Sentry DSN the app reports to; ships in the app bundle
+SENTRY_DSN =
+// Statsig client SDK key (publishable); ships in the app bundle
+STATSIG_CLIENT_KEY =
