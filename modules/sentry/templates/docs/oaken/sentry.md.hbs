@@ -5,10 +5,63 @@ Sentry is the standard for reporting unexpected errors in {{project.name}}.
 ## Rules
 
 1. **Unexpected failures are never silent.** In a `catch` (or equivalent), report the error and then rethrow, or return a typed error the UI handles. No silent `catch` for bugs.
+{{#if (eq platform "ios")}}
+2. **Report through one helper.** Use the project helper (for example `ErrorReporter.report(_:context:)` in `App/Services/ErrorReporter.swift`) or `SentrySDK.capture(error:)`. Do not log-and-forget with `print`.
+{{else}}
 2. **Report through one helper.** Use the project helper (for example `reportException` in `src/lib/sentry/report.ts`) or `Sentry.captureException`. Do not log-and-forget with `console.error`.
+{{/if}}
 3. **Expected errors stay user-facing only.** Bad input, failed validation, denied auth, and missing fields get a user message, not a Sentry event, unless they point to a bug.
 4. **Tag events.** Add the tenant id (for example `organization_id`) and the route or action name when known. Use the user id, not the email.
 5. **No secrets or sensitive PII.** Never send passwords, API keys, tokens, magic links, webhook signing secrets, or payment details in tags, extras, or messages.
+{{#if (eq platform "ios")}}
+6. **Services** capture unexpected failures before showing the user a generic message.
+7. **The app launches without a DSN.** Local and test runs may leave `SENTRY_DSN` empty. Unit tests swap the reporter for a test double; they never need a live Sentry project.
+
+## Helper pattern
+
+Keep the reporter thin and behind a protocol, so features and tests do not depend on Sentry directly.
+
+```swift
+import Sentry
+
+protocol ErrorReporting: Sendable {
+    func report(_ error: any Error, context: [String: String])
+}
+
+struct SentryErrorReporter: ErrorReporting {
+    static func start() {
+        guard let dsn = AppConfig.value("SENTRY_DSN") else { return }
+        SentrySDK.start { options in
+            options.dsn = dsn
+            options.sendDefaultPii = false
+        }
+    }
+
+    func report(_ error: any Error, context: [String: String] = [:]) {
+        SentrySDK.capture(error: error) { scope in
+            for (key, value) in context { scope.setTag(value: value, key: key) }
+        }
+    }
+}
+```
+
+Call `SentryErrorReporter.start()` once in the `App` initializer. Tag the tenant id and screen name when known; set the user with an id only (`SentrySDK.setUser(User(userId: id))`).
+
+## SDK setup (iOS)
+
+| Step | Where |
+|---|---|
+| Add `https://github.com/getsentry/sentry-cocoa` (product `Sentry`) with a `from:` version | `project.yml` → `packages` and the app target's `dependencies` |
+| `SENTRY_DSN` build setting, copied into `Info.plist` | `Config/*.xcconfig`, `project.yml` |
+| Upload debug symbols (dSYMs) from the release pipeline | CI or Xcode Cloud, with `SENTRY_AUTH_TOKEN` as a CI secret. **Never** in the repo or the app |
+
+## Env
+
+| Variable | Where | Notes |
+|---|---|---|
+| `SENTRY_DSN` | App, through `Config/Local.xcconfig` | DSN is public by design; it ships in the app bundle |
+| `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` | CI only | dSYM upload. Never in the app or an `.xcconfig` file |
+{{else}}
 6. **Server Actions and API routes** capture unexpected failures before returning a generic error or `500`.
 7. **The app boots without a DSN.** Local and test runs may leave the DSN empty. Unit tests mock `@sentry/nextjs` or the report helper; they never need a live Sentry project.
 
@@ -70,6 +123,7 @@ try {
 | `SENTRY_DSN` | Server and edge | Optional separate DSN; falls back to `NEXT_PUBLIC_SENTRY_DSN` |
 | `SENTRY_AUTH_TOKEN` | CI and build only | Source map upload. **Never** in the client or a `NEXT_PUBLIC_*` variable |
 | `SENTRY_ORG`, `SENTRY_PROJECT` | CI and build only | Optional; needed with the auth token for source map upload |
+{{/if}}
 
 ## Related
 

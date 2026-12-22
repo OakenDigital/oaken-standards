@@ -22,6 +22,8 @@ export interface TemplateContext extends ResolvedConfig {
   linearCatalog: LinearCatalog;
   /** Environment variables declared by the enabled modules, in module order. */
   envCatalog: EnvVar[];
+  /** Public env vars only: the iOS build settings that ship in the app bundle. */
+  appSettings: EnvVar[];
   /** Per-file counter used by the {{rule}} helper. */
   __rules: { n: number };
 }
@@ -34,24 +36,32 @@ export interface EnvVar {
   module: string;
 }
 
+/** Environment variables declared by the enabled modules whose `when` matches, in module order. */
+export function envCatalogFor(config: ResolvedConfig, manifests: Map<string, Manifest>): EnvVar[] {
+  return orderModules(config.modules, manifests).flatMap((id) =>
+    (manifests.get(id)?.env ?? [])
+      .filter((e) => whenMatches(e.when, config))
+      .map((e) => ({
+        name: e.name,
+        description: e.description,
+        public: e.public ?? false,
+        required: e.required ?? false,
+        module: id,
+      })),
+  );
+}
+
 function buildContext(config: ResolvedConfig, manifests: Map<string, Manifest>, version: string): TemplateContext {
   const ordered = orderModules(config.modules, manifests);
-  const envCatalog = ordered.flatMap((id) =>
-    (manifests.get(id)?.env ?? []).map((e) => ({
-      name: e.name,
-      description: e.description,
-      public: e.public ?? false,
-      required: e.required ?? false,
-      module: id,
-    })),
-  );
   const moduleTools = ordered.flatMap((id) => manifests.get(id)?.cliTools ?? []);
+  const envCatalog = envCatalogFor(config, manifests);
   return {
     ...config,
     cloud: { ...config.cloud, cliTools: [...new Set([...config.cloud.cliTools, ...moduleTools])] },
     oaken: { version, packageName: PACKAGE_NAME },
     linearCatalog: collectLinear(manifests, ordered),
     envCatalog,
+    appSettings: envCatalog.filter((e) => e.public),
     __rules: { n: 0 },
   };
 }

@@ -1,0 +1,33 @@
+# Managed by Oaken Standards. Fails when generated files drift from the version pinned in .oaken/lock.json.
+# Requires: the @oakendigital/standards package is public (a one-time package setting), or, while it is
+# private, grants this repo read access (package settings → Manage Actions access).
+name: Oaken standards
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  oaken-check:
+    name: oaken-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://npm.pkg.github.com
+          scope: "@oakendigital"
+
+      - name: Check generated files
+        run: |
+          version="$(node -p "require('./.oaken/lock.json').version")"
+          npx --yes "@oakendigital/standards@${version}" check
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

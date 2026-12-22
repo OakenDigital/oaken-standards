@@ -150,7 +150,14 @@ for tool in ${CLI_TOOLS[@]+"${CLI_TOOLS[@]}"}; do
     supabase) install_supabase || true ;;
     gh) install_gh || true ;;
     vercel) install_vercel || true ;;
-    *) warn "Don't know how to install ${tool}; skipping." ;;
+    *)
+      if command -v brew >/dev/null 2>&1; then
+        log "Installing ${tool} with Homebrew"
+        HOMEBREW_NO_AUTO_UPDATE=1 brew install "$tool" || warn "brew install ${tool} failed."
+      else
+        warn "Don't know how to install ${tool}; skipping."
+      fi
+      ;;
   esac
 done
 

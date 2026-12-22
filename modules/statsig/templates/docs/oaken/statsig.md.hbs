@@ -49,6 +49,24 @@ PM role: [agents/pm.md](./agents/pm.md).
 
 ## Keys
 
+{{#if (eq platform "ios")}}
+| Key | Where | Notes |
+|---|---|---|
+| `STATSIG_CLIENT_KEY` | App, through `Config/Local.xcconfig` | Client SDK key (`client-…`). Publishable; it ships in the app bundle |
+| Server secret (`secret-…`) | Server only, if used | **Never** in the app, an `.xcconfig` file or `Info.plist` |
+
+- Read the key with `AppConfig.value("STATSIG_CLIENT_KEY")`. If it is unset, the app still launches and gates fall back to their code defaults.
+- Use separate Statsig environments or keys for TestFlight and App Store builds.
+- Never hard-code a key in source.
+
+## Wiring
+
+- Add Statsig's iOS SDK with Swift Package Manager in `project.yml`, and start it once from an app-level service created in `App.swift`.
+- Pass the signed-in user id, and any custom fields used for targeting, on the Statsig user. Without them, targeting rules never match.
+- Update the Statsig user when the identity changes (sign-in, sign-out) so gates re-evaluate.
+- Read gates through a protocol so unit tests can swap in fixed values; tests never call Statsig.
+- Old app versions stay installed, so a gate's code default must be safe for every shipped version.
+{{else}}
 | Key | Where | Notes |
 |---|---|---|
 | `NEXT_PUBLIC_STATSIG_CLIENT_KEY` | Browser | Client SDK key (`client-…`). Publishable; safe in `NEXT_PUBLIC_*` |
@@ -66,6 +84,7 @@ PM role: [agents/pm.md](./agents/pm.md).
 - Update the Statsig user when the identity changes (sign-in, sign-out) so gates re-evaluate without a full reload.
 - Send custom fields as strings (`"true"`, not `true`); console rules compare strings.
 - Unit tests mock the Statsig hooks; they never call Statsig.
+{{/if}}
 
 ## Related
 

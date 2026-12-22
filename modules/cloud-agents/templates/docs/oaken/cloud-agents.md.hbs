@@ -9,19 +9,23 @@ A cloud agent starts in a fresh virtual machine (VM). The VM has **only this rep
 | Source | Provides |
 |---|---|
 | This repo | `AGENTS.md`, `docs/oaken/**`, rules, and the setup script |
-| [`.cursor/environment.json`](../../.cursor/environment.json) | Runs `bash scripts/oaken/agent-setup.sh` when the VM starts |
+| [`.cursor/environment.json`](../../.cursor/environment.json) | Runs `bash scripts/oaken/agent-setup.sh` when the VM starts{{#if (eq platform "ios")}}, on a macOS VM because Xcode builds need macOS{{/if}} |
 | The agent product's dashboard | Repo access, secrets, MCP servers, schedules |
 
 The agent never installs or runs the `oaken` tool and never needs a GitHub Packages token.
 
 ## The setup script
 
-[`scripts/oaken/agent-setup.sh`](../../scripts/oaken/agent-setup.sh) is safe to re-run and works on a Linux VM or macOS.
+[`scripts/oaken/agent-setup.sh`](../../scripts/oaken/agent-setup.sh) is safe to re-run and works on {{#if (eq platform "ios")}}macOS; iOS builds need Xcode, so this repo's cloud agents run on macOS{{else}}a Linux VM or macOS{{/if}}.
 
 | Step | Fails the script? |
 |---|---|
+{{#if (eq platform "ios")}}
+| Report whether Node is installed (only `scripts/oaken/linear.mjs` uses it) | No |
+{{else}}
 | Warn if Node is not version {{cloud.nodeVersion}} | No |
 | `corepack enable` | No |
+{{/if}}
 {{#if (eq commands.install "pnpm install")}}
 | `pnpm install --frozen-lockfile` | **Yes** |
 {{else}}
@@ -38,7 +42,7 @@ The agent never installs or runs the `oaken` tool and never needs a GitHub Packa
 | `supabase start` if local Supabase is not running | No |
 {{/if}}
 {{/each}}
-| List required keys missing from `.env.local` (names only) | No |
+| List required keys missing from `{{#if (eq platform "ios")}}Config/Local.xcconfig{{else}}.env.local{{/if}}` (names only) | No |
 | Say whether `LINEAR_API_KEY` is set | No |
 
 It does **not**:
@@ -46,7 +50,11 @@ It does **not**:
 - start the dev server (`{{commands.dev}}`) or any other long-running process,
 - print secret values,
 - download standards or call the Oaken package registry,
+{{#if (eq platform "ios")}}
+- upload builds or change App Store Connect.
+{{else}}
 - create `.env.local` for you.
+{{/if}}
 
 ## Cursor dashboard: one-time setup
 
@@ -63,10 +71,14 @@ Add secrets for cloud agents. They reach the VM as environment variables. **Neve
 | Name | Exposure | Required | Notes |
 |---|---|---|---|
 {{#each envCatalog}}
-| `{{name}}` | {{#if public}}Public (sent to the browser){{else}}Server only{{/if}} | {{#if required}}Yes{{else}}No{{/if}} | {{description}} |
+| `{{name}}` | {{#if public}}{{#if (eq @root.platform "ios")}}Public (ships in the app){{else}}Public (sent to the browser){{/if}}{{else}}Server only{{/if}} | {{#if required}}Yes{{else}}No{{/if}} | {{description}} |
 {{/each}}
 
+{{#if (eq platform "ios")}}
+Public values ship in the app bundle, where anyone with the app can read them. Never add a secret key for the app.
+{{else}}
 Public names can be seen by anyone who loads the app. Server-only names must never be read in client code.
+{{/if}}
 
 ### 3. MCP servers
 
@@ -146,6 +158,13 @@ Unit tests should not need Docker.
 {{/if}}
 {{/each}}
 
+{{#if (eq platform "ios")}}
+## Recreating `Config/Local.xcconfig`
+
+`Config/Local.xcconfig` is gitignored, so a new VM does not have it. During setup, `scripts/oaken/ios.sh config` writes every missing key from the environment variable of the same name, so add the keys in the secrets table as cloud secrets. To fill it by hand, copy `Config/Local.example.xcconfig` and write URLs as `https:/$()/host`.
+
+Re-run `scripts/oaken/ios.sh config` and `bash scripts/oaken/agent-setup.sh` to confirm no required keys are missing.
+{{else}}
 ## Recreating `.env.local`
 
 `.env.local` is gitignored, so a new VM does not have it. Cloud secrets arrive as environment variables, but tools that read `.env.local` still need the file.
@@ -170,14 +189,20 @@ Fill other keys only if the task needs that feature.
 {{/if}}
 
 Re-run `bash scripts/oaken/agent-setup.sh` to confirm no required keys are missing.
+{{/if}}
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | Setup fails at the dependency install | Lockfile out of date, or wrong package manager | Run `{{commands.install}}` locally, commit the lockfile, and retry |
+{{#if (eq platform "ios")}}
+| `iOS builds need macOS with Xcode` | The VM runs Linux | Set `"platform": "macos"` in `.cursor/environment.json` and rebuild the environment |
+| `No iPhone simulator found` | No iOS simulator runtime on the VM | `xcodebuild -downloadPlatform iOS`, or set `OAKEN_IOS_SIMULATOR` to an installed simulator |
+{{else}}
 | `corepack enable` warning | Node installed without write access | Usually harmless. Check that the expected package manager is on `PATH` |
-| A CLI tool is still missing | No network, no `sudo`, or no `apt-get` | Read the setup warning. Install the tool by hand for this run |
+{{/if}}
+| A CLI tool is still missing | No network, no `sudo`, or no {{#if (eq platform "ios")}}Homebrew{{else}}`apt-get`{{/if}} | Read the setup warning. Install the tool by hand for this run |
 {{#each cloud.services}}
 {{#if (eq this "docker")}}
 | `Cannot connect to the Docker daemon` | `dockerd` not running or socket is root-only | See [Docker in the VM](#docker-in-the-vm). Check `/tmp/dockerd.log` |
@@ -186,7 +211,11 @@ Re-run `bash scripts/oaken/agent-setup.sh` to confirm no required keys are missi
 | `supabase start` fails | Docker not running | Start Docker first, then `supabase start` |
 {{/if}}
 {{/each}}
+{{#if (eq platform "ios")}}
+| App reads empty settings | `Config/Local.xcconfig` missing or incomplete | See [Recreating `Config/Local.xcconfig`](#recreating-configlocalxcconfig) |
+{{else}}
 | App requests fail with missing env vars | `.env.local` missing or incomplete | See [Recreating `.env.local`](#recreating-envlocal) |
+{{/if}}
 | Agent says Linear is not reachable | Linear MCP not connected for cloud agents and no `LINEAR_API_KEY` | Connect Linear MCP in the dashboard, or add `LINEAR_API_KEY` as a cloud secret |
 | `node scripts/oaken/linear.mjs` returns 401 | `LINEAR_API_KEY` is wrong or revoked | Create a new personal API key in Linear and update the secret |
 | Agent cannot see the project's issues | Linear connection lacks access to **{{linear.project}}** | Reconnect Linear with an account in the **{{linear.team}}** team |

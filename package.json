@@ -10,6 +10,7 @@
     "dist",
     "modules",
     "machine",
+    "skills",
     "CHANGELOG.md"
   ],
   "engines": {

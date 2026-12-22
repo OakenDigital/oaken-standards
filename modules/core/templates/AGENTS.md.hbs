@@ -25,7 +25,9 @@ _TODO: What {{project.name}} is, who it is for, and what is in scope now versus 
 {{#if domains.uat}}
 | **UAT** | {{domains.uat}} |
 {{/if}}
+{{#if domains.local}}
 | **Local** | {{domains.local}} |
+{{/if}}
 <!-- END:oaken:links -->
 
 <!-- BEGIN:oaken:stack -->
@@ -45,6 +47,20 @@ _TODO: What {{project.name}} is, who it is for, and what is in scope now versus 
 - Tailwind CSS + shadcn/ui + [shadcndesign Pro Blocks](https://www.shadcndesign.com/pro-blocks)
 - Vitest (unit) · Playwright (e2e)
 {{/if}}
+{{#if (has "stack-ios-swiftui")}}
+- Swift 6 + SwiftUI iPhone app, iOS {{ios.deploymentTarget}}+, bundle ID `{{ios.bundleId}}`
+{{#if ios.xcodegen}}
+- XcodeGen: `project.yml` is the source of truth; `{{ios.scheme}}.xcodeproj` is generated and gitignored
+{{else}}
+- Xcode project maintained in Xcode; scheme `{{ios.scheme}}`
+{{/if}}
+- Swift Package Manager only
+{{#if (eq ios.backend "supabase")}}
+- Supabase via supabase-swift (publishable key only)
+{{/if}}
+- Swift Testing (unit) · XCUITest (UI) · SwiftLint + SwiftFormat
+- TestFlight, then the App Store; humans upload builds and submit
+{{/if}}
 {{#if (has "sentry")}}
 - Sentry (error reporting)
 {{/if}}
@@ -57,7 +73,7 @@ _TODO: What {{project.name}} is, who it is for, and what is in scope now versus 
 {{#if (has "postman")}}
 - Postman — workspace **{{postman.workspace}}**, collection **{{postman.collection}}**
 {{/if}}
-{{#if (hasAny "stack-nextjs-supabase" "stack-nextjs-neon")}}
+{{#if (hasAny "stack-nextjs-supabase" "stack-nextjs-neon" "stack-ios-swiftui")}}
 
 Details: [docs/oaken/stack.md](docs/oaken/stack.md).
 {{else}}
@@ -75,7 +91,7 @@ Details: [docs/oaken/stack.md](docs/oaken/stack.md).
 {{#if (has "design-lane")}}
 | UI | [ui.md](docs/oaken/agents/ui.md) · [design lane](docs/oaken/design-lane.md) |
 {{/if}}
-| Developer | [dev.md](docs/oaken/agents/dev.md) · [delivery](docs/oaken/linear-delivery.md) · [release](docs/oaken/release.md){{#if (hasAny "stack-nextjs-supabase" "stack-nextjs-neon")}} · [stack](docs/oaken/stack.md) · [forms](docs/oaken/forms.md) · [product copy](docs/oaken/product-copy.md){{/if}}{{#if (has "sentry")}} · [Sentry](docs/oaken/sentry.md){{/if}}{{#if (has "postman")}} · [Postman](docs/oaken/postman.md) when touching API routes{{/if}} |
+| Developer | [dev.md](docs/oaken/agents/dev.md) · [delivery](docs/oaken/linear-delivery.md) · [release](docs/oaken/release.md){{#if (hasAny "stack-nextjs-supabase" "stack-nextjs-neon")}} · [stack](docs/oaken/stack.md) · [forms](docs/oaken/forms.md) · [product copy](docs/oaken/product-copy.md){{/if}}{{#if (has "stack-ios-swiftui")}} · [stack](docs/oaken/stack.md) · [iOS UI](docs/oaken/ios-ui.md){{/if}}{{#if (has "sentry")}} · [Sentry](docs/oaken/sentry.md){{/if}}{{#if (has "postman")}} · [Postman](docs/oaken/postman.md) when touching API routes{{/if}} |
 {{#if (has "e2e-lane")}}
 | Test Engineer | [test-engineer.md](docs/oaken/agents/test-engineer.md) · [e2e lane](docs/oaken/e2e.md) · [personas](docs/e2e-personas.md) |
 {{/if}}
@@ -101,11 +117,15 @@ These apply to every Oaken Digital project. Project-specific rules are below, nu
 {{#if (has "release-trunk")}}
 - **{{rule}} Branching.** Branch from up-to-date `{{branches.production}}` and open PRs into it. Never push directly to `{{branches.production}}`. See [release](docs/oaken/release.md).
 {{/if}}
-- **{{rule}} Tests with every feature.** Add or update unit tests for changed behavior{{#if commands.coverage}}; `{{commands.coverage.command}}` must stay at or above {{commands.coverage.threshold}}%{{/if}}.{{#if (has "e2e-lane")}} Playwright belongs to the Test Engineer lane unless a human asks ([e2e lane](docs/oaken/e2e.md)).{{else}} Add Playwright coverage for critical user-facing flows.{{/if}}
+- **{{rule}} Tests with every feature.** Add or update unit tests for changed behavior{{#if commands.coverage}}; `{{commands.coverage.command}}` must stay at or above {{commands.coverage.threshold}}%{{/if}}.{{#if (has "e2e-lane")}} Playwright belongs to the Test Engineer lane unless a human asks ([e2e lane](docs/oaken/e2e.md)).{{else if (eq platform "ios")}} Add XCUITest coverage for critical user flows.{{else}} Add Playwright coverage for critical user-facing flows.{{/if}}
 - **{{rule}} Verify before every PR.** Run {{#each commands.verify}}`{{this}}`{{#unless @last}}, {{/unless}}{{/each}} from the package root, and fix failures before opening the PR.
 - **{{rule}} Docs in the same PR.** Update docs that describe changed behavior, and `docs/owners-manual/` when a feature ships.
 - **{{rule}} Linear access.** Use Linear MCP or the Linear plugin first; fall back to `node scripts/oaken/linear.mjs` with `LINEAR_API_KEY`; otherwise stop and report. Never print or commit the key.
+{{#if (eq platform "ios")}}
+- **{{rule}} No secrets in the repo or the app.** Everything in the app bundle is public, so it gets publishable keys only, through `Config/Local.xcconfig` (gitignored). Secrets stay on servers and in platform secret stores.
+{{else}}
 - **{{rule}} No secrets in the repo or the browser.** Secrets live in `.env.local` (gitignored) and platform secret stores. Server-only keys never reach client code.
+{{/if}}
 {{#if (hasAny "stack-nextjs-supabase" "stack-nextjs-neon")}}
 - **{{rule}} UI.** Prefer shadcn Pro Blocks, then existing `src/components/ui` primitives. Keep user input on form errors ([forms](docs/oaken/forms.md)). Write product copy in the end user's voice ([product copy](docs/oaken/product-copy.md)).
 {{/if}}
@@ -114,6 +134,10 @@ These apply to every Oaken Digital project. Project-specific rules are below, nu
 {{/if}}
 {{#if (has "stack-nextjs-neon")}}
 - **{{rule}} Database.** SQLite locally, Neon in UAT and production. Do not add a Supabase project, deploy the SQLite file, or commit a database URL ([database](docs/oaken/database.md)).
+{{/if}}
+{{#if (has "stack-ios-swiftui")}}
+- **{{rule}} iOS project.** {{#if ios.xcodegen}}Edit `project.yml` and regenerate; never hand-edit or commit the `.xcodeproj`. {{/if}}Build UI from system components with Dynamic Type and VoiceOver labels, and keep user input on form errors ([iOS UI](docs/oaken/ios-ui.md)).
+- **{{rule}} Humans ship the app.** Agents never upload builds, change App Store Connect, or submit for review ([stack](docs/oaken/stack.md)).
 {{/if}}
 {{#if (has "sentry")}}
 - **{{rule}} Report unexpected errors.** Send unexpected failures to Sentry; no silent `catch` for bugs; no secrets or sensitive PII in events ([Sentry](docs/oaken/sentry.md)).
@@ -141,6 +165,9 @@ Rules specific to {{project.name}}. Number them `P1`, `P2`, … so Oaken updates
 {{#if (has "stack-nextjs-supabase")}}
 cp .env.example .env.local   # then fill values (see docs/oaken/supabase.md)
 supabase start               # Docker required
+{{/if}}
+{{#if (has "stack-ios-swiftui")}}
+# Local settings: Config/Local.xcconfig (gitignored), from Config/Local.example.xcconfig
 {{/if}}
 {{commands.dev}}
 {{#each commands.verify}}

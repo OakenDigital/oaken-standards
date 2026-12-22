@@ -84,7 +84,8 @@ describe.each(FIXTURES)("render %s", (name) => {
         if (file.target.endsWith(".json")) expect(() => JSON.parse(file.content), file.target).not.toThrow();
         if (/\.ya?ml$/.test(file.target)) {
           const doc = parseYaml(file.content, { prettyErrors: true });
-          expect(doc, file.target).toHaveProperty("jobs");
+          if (file.target.startsWith(".github/workflows/")) expect(doc, file.target).toHaveProperty("jobs");
+          if (file.target === "project.yml") expect(doc, file.target).toHaveProperty("targets");
         }
         if (file.target.endsWith(".mdc")) expect(file.content, file.target).toMatch(/^---\n[\s\S]+?\n---\n/);
       }

@@ -26,7 +26,7 @@ Read every run, from the repo root:
 Linear: project {{linear.project}}, team {{linear.team}} ({{linear.teamKey}}). Use Linear MCP. If it is not available and LINEAR_API_KEY is set, use node scripts/oaken/linear.mjs. If neither works, stop and report it.
 Figma: use Figma MCP on {{figma.fileUrl}} ({{figma.fileName}}). Pages vs artboards are defined in docs/oaken/design-lane.md.
 
-You ONLY design in Figma and comment on Linear. No app code. No PRs. No Playwright.
+You ONLY design in Figma and comment on Linear. No app code. No PRs. No {{#if (eq platform "ios")}}tests{{else}}Playwright{{/if}}.
 
 1. List issues in state Design Needed with label needs-design. Skip design-exempt{{#if (has "e2e-lane")}}, e2e, and titles starting with "E2E:"{{/if}}.
 2. If none, output exactly:

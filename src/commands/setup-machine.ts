@@ -1,9 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { log, paint } from "../output.js";
-import { MACHINE_DIR } from "../paths.js";
+import { MACHINE_DIR, SKILLS_DIR } from "../paths.js";
 import { compareVersions } from "../version.js";
 import { commandVersion } from "./doctor.js";
 
@@ -14,6 +14,33 @@ const NPMRC_LINES = [
 
 export interface SetupMachineOptions {
   writeNpmrc?: boolean;
+  installSkill?: boolean;
+  /** Home directory for ~/.npmrc and the skill folders; replaceable in tests. */
+  home?: string;
+}
+
+const SKILL_NAME = "oaken-standards";
+/** Personal skill folders Cursor and Claude Code load in every project. */
+const SKILL_HOMES = [".cursor/skills", ".claude/skills"];
+
+/** Installs or reports the agent skill that runs `oaken init --agent` when told to use Oaken Standards. */
+function checkSkill(home: string, install: boolean): void {
+  const source = path.join(SKILLS_DIR, SKILL_NAME, "SKILL.md");
+  if (!existsSync(source)) return;
+  const skill = readFileSync(source, "utf8");
+  for (const dir of SKILL_HOMES) {
+    const target = path.join(home, dir, SKILL_NAME, "SKILL.md");
+    const shown = `~/${dir}/${SKILL_NAME}`;
+    const current = existsSync(target) ? readFileSync(target, "utf8") : undefined;
+    if (current === skill) log.ok(`Oaken Standards skill in ${shown}`);
+    else if (install) {
+      mkdirSync(path.dirname(target), { recursive: true });
+      writeFileSync(target, skill);
+      log.ok(`${current === undefined ? "Installed" : "Updated"} the Oaken Standards skill in ${shown}`);
+    } else {
+      log.warn(`Oaken Standards skill ${current === undefined ? "not installed" : "out of date"} in ${shown}: rerun with --install-skill`);
+    }
+  }
 }
 
 function ghScopes(): string[] | undefined {
@@ -45,7 +72,8 @@ export function runSetupMachine(options: SetupMachineOptions): number {
     fail("gh token lacks read:packages: `gh auth refresh -s read:packages`");
   } else log.ok("gh token can read packages");
 
-  const npmrc = path.join(os.homedir(), ".npmrc");
+  const home = options.home ?? os.homedir();
+  const npmrc = path.join(home, ".npmrc");
   const current = existsSync(npmrc) ? readFileSync(npmrc, "utf8") : "";
   const missing = NPMRC_LINES.filter((line) => !current.includes(line));
   if (!missing.length) log.ok("~/.npmrc points @oakendigital at GitHub Packages");
@@ -62,8 +90,12 @@ export function runSetupMachine(options: SetupMachineOptions): number {
   else log.warn("Supabase CLI not found: `brew install supabase/tap/supabase`");
   if (commandVersion("docker")) log.ok("Docker");
   else log.warn("Docker not found (needed for local Supabase)");
-  if (existsSync(path.join(os.homedir(), ".agentic", "agentic-engineering-config.json"))) log.ok("DinoStack installed");
+  if (existsSync(path.join(home, ".agentic", "agentic-engineering-config.json"))) log.ok("DinoStack installed");
   else log.dim("  DinoStack not installed (optional): https://docs.dinostack.ai");
+
+  log.heading("Agent skill");
+  log.dim('  Lets Cursor and Claude Code agents run setup when you say "use Oaken Standards".');
+  checkSkill(home, options.installSkill ?? false);
 
   const rulesFile = path.join(MACHINE_DIR, "cursor-user-rules.md");
   if (existsSync(rulesFile)) {

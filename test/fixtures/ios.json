@@ -1,0 +1,15 @@
+{
+  "project": { "name": "Trail Notes", "tagline": "Field notes for hikers" },
+  "github": { "repo": "OakenDigital/trail-notes" },
+  "linear": {
+    "team": "Oaken",
+    "teamKey": "OAK",
+    "project": "Trail Notes",
+    "projectUrl": "https://linear.app/oaken/project/trail-notes"
+  },
+  "modules": ["core", "release-uat", "stack-ios-swiftui", "design-lane", "sentry", "statsig", "cloud-agents"],
+  "domains": { "production": "https://trailnotes.example.com" },
+  "figma": { "fileUrl": "https://www.figma.com/design/abc123/Trail-Notes" },
+  "ios": { "bundleId": "com.oakendigital.trailnotes", "teamId": "ABCDE12345", "backend": "supabase" },
+  "cloud": { "cliTools": ["gh"] }
+}

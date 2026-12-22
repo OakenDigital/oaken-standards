@@ -1,0 +1,33 @@
+included:
+  - App
+  - AppTests
+  - AppUITests
+excluded:
+  - .build
+  - DerivedData
+
+disabled_rules:
+  - trailing_comma # SwiftFormat owns commas
+  - todo
+
+opt_in_rules:
+  - closure_spacing
+  - contains_over_first_not_nil
+  - empty_count
+  - first_where
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - last_where
+  - redundant_nil_coalescing
+  - sorted_first_last
+  - toggle_bool
+  - unused_optional_binding
+
+line_length:
+  warning: 140
+  error: 200
+  ignores_comments: true
+  ignores_urls: true
+
+force_unwrapping:
+  severity: error

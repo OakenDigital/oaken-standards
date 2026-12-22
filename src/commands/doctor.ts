@@ -2,8 +2,9 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { log } from "../output.js";
-import { CONFIG_FILE, CONFLICT_SUFFIX } from "../paths.js";
+import { CONFIG_FILE, CONFLICT_SUFFIX, IOS_LOCAL_CONFIG } from "../paths.js";
 import { loadProject, renderFor } from "../project.js";
+import { envCatalogFor } from "../render.js";
 import { compareVersions, VERSION } from "../version.js";
 
 export function commandVersion(cmd: string, args = ["--version"]): string | undefined {
@@ -67,20 +68,21 @@ export function runDoctor({ cwd }: { cwd: string }): number {
     .filter((copy) => existsSync(path.join(cwd, copy)));
   if (leftovers.length) fail(`Unmerged ${CONFLICT_SUFFIX} copies: ${leftovers.join(", ")}`);
 
-  for (const tool of project.resolved.cloud.cliTools) {
+  const moduleTools = project.resolved.modules.flatMap((id) => project.manifests.get(id)?.cliTools ?? []);
+  for (const tool of new Set([...project.resolved.cloud.cliTools, ...moduleTools])) {
     if (commandVersion(tool)) log.ok(`${tool} installed`);
-    else log.warn(`${tool} not installed (listed in cloud.cliTools)`);
+    else log.warn(`${tool} not installed (needed by this project's modules or cloud.cliTools)`);
   }
 
-  log.heading("Environment (.env.local)");
-  const required = [...project.manifests.values()]
-    .filter((m) => project.resolved.modules.includes(m.id))
-    .flatMap((m) => m.env ?? [])
-    .filter((e) => e.required);
-  const envFile = path.join(cwd, ".env.local");
+  const localFile = project.resolved.platform === "ios" ? IOS_LOCAL_CONFIG : ".env.local";
+  log.heading(`Environment (${localFile})`);
+  const required = envCatalogFor(project.resolved, project.manifests).filter((e) => e.required);
+  const envFile = path.join(cwd, localFile);
   if (!required.length) log.ok("No required variables for the enabled modules.");
-  else if (!existsSync(envFile)) log.warn(`No .env.local. Copy .env.example and fill in: ${required.map((e) => e.name).join(", ")}`);
-  else {
+  else if (!existsSync(envFile)) {
+    const source = project.resolved.platform === "ios" ? "Config/Local.example.xcconfig" : ".env.example";
+    log.warn(`No ${localFile}. Copy ${source} and fill in: ${required.map((e) => e.name).join(", ")}`);
+  } else {
     const keys = envKeys(envFile);
     const missing = required.filter((e) => !keys.has(e.name));
     if (missing.length) for (const e of missing) log.warn(`${e.name} missing — ${e.description}`);

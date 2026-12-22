@@ -1,0 +1,15 @@
+---
+description: Oaken Digital process for Trail Notes — ticket first, branch flow, Linear access, verification
+alwaysApply: true
+---
+
+# Oaken process (managed by Oaken Standards)
+
+- Read `AGENTS.md` first. Its rules override personal or global agent rules.
+- Implementation work tracks a Linear issue in project **Trail Notes**. Use the issue's `gitBranchName`.
+- Linear: use Linear MCP or plugin tools first; otherwise `node scripts/oaken/linear.mjs` with `LINEAR_API_KEY`; otherwise stop and report.
+- Branch from `uat`; open PRs into `uat` only (`gh pr create --base uat`).
+- Before a PR, run: scripts/oaken/ios.sh lint, scripts/oaken/ios.sh test.
+- Unit tests with every feature; docs and owner's manual in the same PR.
+- Do not edit `docs/oaken/**`, `scripts/oaken/**`, `oaken-*` rules or workflows, or `<!-- BEGIN:oaken -->` blocks. They are generated.
+- Process docs: `docs/oaken/README.md`.

@@ -35,3 +35,7 @@ Every merge into `{{branches.production}}` can ship. Merge only finished work, i
 - Put unfinished, user-visible work behind a feature flag that is off in production.{{#if (has "statsig")}} See [statsig.md](statsig.md).{{/if}}
 - Keep database migrations and API shapes backward compatible, so the old code keeps working while a migration is applied.
 - A deploy does not apply database migrations. Apply them by hand after merge.{{#if (has "stack-nextjs-supabase")}} See [supabase.md](supabase.md).{{else if (has "stack-nextjs-neon")}} See [database.md](database.md).{{/if}} Say in the PR body when a change includes one.
+{{#if (has "stack-ios-swiftui")}}
+
+{{> ios-release}}
+{{/if}}

@@ -1,0 +1,33 @@
+{
+  "id": "stack-ios-swiftui",
+  "title": "Stack: iOS (SwiftUI)",
+  "description": "Swift 6 and SwiftUI iPhone app; XcodeGen project spec, Swift Package Manager, Swift Testing and XCUITest, SwiftLint and SwiftFormat, TestFlight releases",
+  "group": "stack",
+  "conflicts": ["e2e-lane", "postman"],
+  "requiresConfig": ["ios.bundleId"],
+  "files": [
+    { "template": "docs/oaken/stack.md.hbs", "target": "docs/oaken/stack.md", "class": "managed" },
+    { "template": "docs/oaken/ios-ui.md.hbs", "target": "docs/oaken/ios-ui.md", "class": "managed" },
+    { "template": ".cursor/rules/oaken-stack.mdc.hbs", "target": ".cursor/rules/oaken-stack.mdc", "class": "managed" },
+    { "template": "scripts/oaken/ios.sh.hbs", "target": "scripts/oaken/ios.sh", "class": "managed", "mode": "755" },
+    { "template": "project.yml.hbs", "target": "project.yml", "class": "scaffold", "when": { "config": "ios.xcodegen" } },
+    { "template": "App/App.swift.hbs", "target": "App/App.swift", "class": "scaffold", "when": { "config": "ios.xcodegen" } },
+    { "template": "App/ContentView.swift.hbs", "target": "App/ContentView.swift", "class": "scaffold", "when": { "config": "ios.xcodegen" } },
+    { "template": "App/AppConfig.swift.hbs", "target": "App/AppConfig.swift", "class": "scaffold", "when": { "config": "ios.xcodegen" } },
+    { "template": "App/Assets.xcassets/Contents.json", "target": "App/Assets.xcassets/Contents.json", "class": "scaffold", "engine": "none", "when": { "config": "ios.xcodegen" } },
+    { "template": "App/Assets.xcassets/AppIcon.appiconset/Contents.json", "target": "App/Assets.xcassets/AppIcon.appiconset/Contents.json", "class": "scaffold", "engine": "none", "when": { "config": "ios.xcodegen" } },
+    { "template": "App/Assets.xcassets/AccentColor.colorset/Contents.json", "target": "App/Assets.xcassets/AccentColor.colorset/Contents.json", "class": "scaffold", "engine": "none", "when": { "config": "ios.xcodegen" } },
+    { "template": "AppTests/AppTests.swift.hbs", "target": "AppTests/AppTests.swift", "class": "scaffold", "when": { "config": "ios.xcodegen" } },
+    { "template": "AppUITests/AppUITests.swift.hbs", "target": "AppUITests/AppUITests.swift", "class": "scaffold", "when": { "config": "ios.xcodegen" } },
+    { "template": "Config/Base.xcconfig.hbs", "target": "Config/Base.xcconfig", "class": "scaffold" },
+    { "template": "Config/Local.example.xcconfig.hbs", "target": "Config/Local.example.xcconfig", "class": "scaffold" },
+    { "template": "swiftlint.yml", "target": ".swiftlint.yml", "class": "scaffold", "engine": "none" },
+    { "template": "swiftformat", "target": ".swiftformat", "class": "scaffold", "engine": "none" },
+    { "template": "gitignore", "target": ".gitignore", "class": "scaffold", "engine": "none", "when": { "config": "ios.xcodegen" } }
+  ],
+  "env": [
+    { "name": "SUPABASE_URL", "description": "Supabase API URL; build setting in Config/Local.xcconfig, read from Info.plist", "public": true, "required": true, "when": { "config": "ios.backend" } },
+    { "name": "SUPABASE_PUBLISHABLE_KEY", "description": "Supabase publishable key (sb_publishable_…); ships in the app bundle", "public": true, "required": true, "when": { "config": "ios.backend" } }
+  ],
+  "cliTools": ["xcodegen", "swiftlint", "swiftformat"]
+}

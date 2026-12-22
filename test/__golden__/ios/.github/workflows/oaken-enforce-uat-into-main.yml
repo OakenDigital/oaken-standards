@@ -1,0 +1,48 @@
+# Enforce: only the `uat` branch may open a PR into `main`.
+# Feature work opens PRs into `uat`. Humans promote uat → main.
+#
+# Promote with merge commits, never squash. A squash promote drops shared
+# history, so the next uat → main PR conflicts. See docs/oaken/release.md.
+#
+# Uses pull_request.base.ref, not github.base_ref. With a GitHub stack
+# (feature → uat → main), github.base_ref can report `main` on the
+# feature → uat PR and falsely fail this check.
+#
+# The job id and name stay `require-uat-into-main` so ruleset required checks
+# and docs keep working whatever the branches are called.
+name: Enforce uat into main
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+jobs:
+  require-uat-into-main:
+    name: require-uat-into-main
+    # The PR object's base is more reliable than github.base_ref under stacks.
+    if: github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject heads other than uat into main
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+          INTEGRATION: uat
+          PRODUCTION: main
+          RELEASE_PREFIX: release/uat-into-main-
+        run: |
+          echo "PR base (event)=${BASE_REF} github.base_ref=${GITHUB_BASE_REF} head=${HEAD_REF}"
+          if [ "$BASE_REF" != "$PRODUCTION" ]; then
+            echo "OK: PR base is ${BASE_REF} (not ${PRODUCTION}); nothing to enforce."
+            exit 0
+          fi
+          # Normal path: promote from the integration branch.
+          # Escape hatch: release branches from scripts/oaken/create-uat-release-branch.sh.
+          if [ "$HEAD_REF" = "$INTEGRATION" ] || [[ "$HEAD_REF" == "$RELEASE_PREFIX"* ]]; then
+            echo "OK: head ${HEAD_REF} is an allowed ${PRODUCTION} promotion PR."
+            exit 0
+          fi
+          echo "::error title=Wrong base branch::PRs into ${PRODUCTION} must come from ${INTEGRATION} (or ${RELEASE_PREFIX}* conflict-resolution branches). Got head ${HEAD_REF}. See docs/oaken/release.md."
+          exit 1

@@ -1,0 +1,4 @@
+{
+  "platform": "macos",
+  "install": "bash scripts/oaken/agent-setup.sh"
+}
