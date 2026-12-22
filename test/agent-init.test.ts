@@ -154,6 +154,7 @@ describe("init --agent", () => {
     expect(payload.step).toBe("Project");
     expect(String(payload.instructions)).toMatch(/Never answer one yourself/);
     expect(String(payload.next)).toContain("--answers");
+    expect(String(payload.next)).toMatch(/^node .*dist[/\\]cli\.js init --answers/);
     expect(existsSync(path.join(cwd, "oaken.config.json"))).toBe(false);
   });
 

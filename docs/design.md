@@ -310,7 +310,7 @@ steps:
       NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-The `@oakendigital/standards` package must grant each project repo read access under **Package settings → Manage Actions access**.
+GitHub's npm registry requires a token even for public packages, so the workflow always passes `GITHUB_TOKEN`. With the package public, any repo's `GITHUB_TOKEN` can read it, so new projects need no setup. While it is private, each project repo needs read access under **Package settings → Manage Actions access**.
 
 ## Cross-tool support
 

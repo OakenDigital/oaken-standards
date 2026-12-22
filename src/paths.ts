@@ -16,3 +16,9 @@ export const CONFLICT_SUFFIX = ".oaken-new";
 /** Gitignored per-machine build settings for iOS projects; the iOS counterpart of `.env.local`. */
 export const IOS_LOCAL_CONFIG = "Config/Local.xcconfig";
 export const PACKAGE_NAME = "@oakendigital/standards";
+
+/** How to run this same copy of the CLI again: the registry package, or a local clone's build. */
+export function cliCommand(version: string): string {
+  if (PACKAGE_ROOT.split(path.sep).includes("node_modules")) return `pnpm dlx ${PACKAGE_NAME}@${version}`;
+  return `node ${path.join(PACKAGE_ROOT, "dist", "cli.js")}`;
+}

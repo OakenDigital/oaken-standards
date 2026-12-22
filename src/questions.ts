@@ -123,7 +123,11 @@ const QUESTIONS: QuestionSpec[] = [
       { value: "stack-nextjs-supabase", label: "Next.js + Supabase", hint: "Oaken default for web apps" },
       { value: "stack-nextjs-neon", label: "Next.js + Neon", hint: "SQLite locally, Neon Postgres in UAT and production" },
       { value: IOS_STACK, label: "iOS app (SwiftUI)", hint: "Swift 6, SwiftUI, XcodeGen, Swift Testing, TestFlight" },
-      { value: "none", label: "None / other", hint: "Process standards only; describe the stack in AGENTS.md" },
+      {
+        value: "none",
+        label: "Other (Node, Cloudflare Workers, anything else)",
+        hint: "Process, release, and agent standards without a stack module; describe the stack in AGENTS.md",
+      },
     ],
     default: (ctx) => ctx.found.stack ?? "stack-nextjs-supabase",
   },

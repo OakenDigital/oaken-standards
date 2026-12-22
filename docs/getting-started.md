@@ -6,6 +6,7 @@ Oaken Standards puts Oaken Digital's tech stack, documentation, Linear ticketing
 
 | I want to… | Go to |
 |---|---|
+| Set up access to the standards for Oaken Digital (once, not per project) | [0. One-time setup](#0-one-time-setup-for-oaken-digital) |
 | Use the tool on my laptop for the first time | [1. Set up your machine](#1-set-up-your-machine-once) |
 | Start a brand-new project with the standards | [2. New project](#2-start-a-new-project) |
 | Start a project by telling an AI agent to "use Oaken Standards" | [Start from an AI agent](#start-from-an-ai-agent) |
@@ -21,7 +22,7 @@ Oaken Standards puts Oaken Digital's tech stack, documentation, Linear ticketing
 
 ## How it fits together
 
-- The standards live in **`OakenDigital/oaken-standards`** and are released as the private npm package **`@oakendigital/standards`** on GitHub Packages. The command is `oaken`, run with `pnpm dlx`; it is never a project dependency.
+- The standards live in **`OakenDigital/oaken-standards`** and are released as the npm package **`@oakendigital/standards`** on GitHub Packages. The repo is private; the package can be public ([0. One-time setup](#0-one-time-setup-for-oaken-digital)). The command is `oaken`, run with `pnpm dlx`; it is never a project dependency.
 - `oaken init` writes the standards **into your project repo**. You commit them like any other code.
 - **Cloud agents need nothing extra.** They clone the project repo, which already contains the standards, and run the repo's setup script.
 - **Personal machines need nothing extra to work on a project.** You only need the tool when you create, update, or check standards.
@@ -52,6 +53,16 @@ There are three kinds of generated file:
 - **Managed** (`docs/oaken/**`, `scripts/oaken/**`, `oaken-*` rules and workflows): replaced on every update. Don't edit them; `oaken-check` fails in CI and sync refuses to overwrite hand edits until you move them out.
 - **Blocks** (`AGENTS.md`, `CLAUDE.md`): only the text between `<!-- BEGIN:oaken:… -->` and `<!-- END:oaken:… -->` is managed. Everything outside the markers is yours (see [Where to put project rules](#where-to-put-project-rules)).
 - **Scaffolds** (roadmap, owner's manual, PR template, personas, `.cursor/environment.json`): created once, then never touched again, even if you delete them.
+
+---
+
+## 0. One-time setup for Oaken Digital
+
+Do this once. After it, no new project needs its own token, secret, or access list for the standards.
+
+1. **Make the package public.** Open the [`standards` package](https://github.com/OakenDigital/oaken-standards/pkgs/npm/standards) → **Package settings** → **Change visibility** → **Public**. The repo stays private, but the package (the CLI and every template) becomes readable by anyone with a GitHub account, and GitHub doesn't let you make a public package private again. From then on, every project's `oaken-check` workflow downloads the tool with the project's own built-in `GITHUB_TOKEN`, with no per-repo **Manage Actions access**.
+2. **Paste the user rules into Cursor:** Cursor → **Settings → Rules → User Rules**, from [`machine/cursor-user-rules.md`](../machine/cursor-user-rules.md). User rules also apply in cloud agents, so a brand-new cloud agent knows what "use Oaken Standards" means before the project has any files.
+3. **Optional: one registry secret for cloud agents.** GitHub's npm registry asks for a token even for public packages. In the Cursor Dashboard → **Cloud Agents → Secrets**, add `NODE_AUTH_TOKEN` once at user or team scope (not per repo): a classic GitHub token with only `read:packages`. Without it, cloud agents clone `OakenDigital/oaken-standards` through Cursor's existing GitHub access and build the CLI, which also works.
 
 ---
 
@@ -152,7 +163,7 @@ You need this only to run the `oaken` tool. Working on a project that already ha
 
    In GitHub repo settings, add a ruleset on `main` that requires the `require-uat-into-main` check and allows **merge commits** for PRs into `main`. Keep **squash** for feature PRs into `uat`. Squashing `uat` into `main` breaks shared history and makes every later promote conflict. Make `uat` the repo's default branch so tools that ignore instructions still open PRs into it.
 
-6. **Grant CI access to the package:** in GitHub, open the `@oakendigital/standards` package → **Package settings → Manage Actions access** → add the new repo with **Read**. Without this, the `oaken-check` workflow can't download the tool.
+6. **CI access to the package:** nothing to do once the package is public ([0. One-time setup](#0-one-time-setup-for-oaken-digital)). While it is still private, open the package → **Package settings → Manage Actions access** → add the new repo with **Read**, or the `oaken-check` workflow can't download the tool.
 
 7. **Commit and push:**
 
@@ -174,7 +185,9 @@ The agent runs `pnpm dlx @oakendigital/standards init --agent`. That prints the 
 
 For a new web project, init first returns the scaffold commands (`create-next-app`, `shadcn init`, `supabase init`) for the agent to run, because `create-next-app` only runs in a folder without Oaken's files.
 
-The agent needs registry access like your machine does (`NODE_AUTH_TOKEN` and the `~/.npmrc` lines). In a cloud agent, add `NODE_AUTH_TOKEN` as a secret. Without it, the agent can clone `OakenDigital/oaken-standards`, build it, and run `node dist/cli.js` instead. The skill from step 6 explains both.
+This works for any kind of project (pick **Other** for Node, Cloudflare Workers, and other stacks without a stack module), and in a cloud agent with no project files yet. The agent asks the setup questions in chat before writing app code.
+
+The agent finds out what "use Oaken Standards" means from the skill (step 6) on your machine, or from your Cursor user rules ([0. One-time setup](#0-one-time-setup-for-oaken-digital)) anywhere, including cloud agents. It gets the CLI from the registry when it has `NODE_AUTH_TOKEN`, and otherwise clones `OakenDigital/oaken-standards` and builds it; a Cursor cloud agent working in another repo asks for access to the standards repo first, which Cursor grants without a token.
 
 To script it yourself: `init --agent` prints the first questions; `init --answers answers.json` (or `-` for stdin) takes the answers so far; `--dry-run` previews without writing.
 
@@ -438,13 +451,13 @@ pnpm dlx @oakendigital/standards doctor    # tools, config, lockfile, missing .e
 | Problem | Fix |
 |---|---|
 | `pnpm dlx @oakendigital/standards` returns 401 or 404 | Run `gh auth refresh -s read:packages`, re-export `NODE_AUTH_TOKEN`, and check `~/.npmrc` has the `@oakendigital` registry line. `setup-machine` checks all three |
-| `oaken-check` fails in CI with 401, 403, or 404 | The repo doesn't have read access to the package: **Package settings → Manage Actions access** → add the repo |
+| `oaken-check` fails in CI with 401, 403, or 404 | The package is still private and the repo has no read access. Make the package public once ([0. One-time setup](#0-one-time-setup-for-oaken-digital)), or add the repo under **Package settings → Manage Actions access** |
 | `oaken-check` fails with drift | Someone edited a managed file or block, or `oaken.config.json` changed without a sync. Run `sync` locally, move project content outside the blocks, commit |
 | `check` says the project is pinned to another version | Run the version it names: `pnpm dlx @oakendigital/standards@<version> check` |
 | Sync stops with "changed by hand" | Move the edit into a project-owned section or doc, then sync. `--force` discards the edit |
 | An agent says Linear is not reachable | Connect Linear MCP for that tool, or set `LINEAR_API_KEY` (a cloud agent secret for cloud agents). See `docs/oaken/linear-access.md` |
 | `linear-setup` can't create statuses | The key needs workspace admin rights, or create them by hand in team settings; the command lists which |
-| Cloud agent can't find a rule you set on your laptop | Laptop-only rules don't reach cloud agents. Put it in `AGENTS.md` |
+| Cloud agent can't find a rule you set on your laptop | Files on your laptop (`~/.cursor/skills`, `~/.claude`) don't reach cloud agents; Cursor User Rules do. Put project rules in `AGENTS.md` |
 | Cloud agent fails on `supabase start` | Docker isn't running in the VM. Check that `cloud.services` in `oaken.config.json` includes `docker`, then sync to regenerate `scripts/oaken/agent-setup.sh` |
 | Cloud agent opened a PR into `main` | Check the dashboard's default branch for that agent and that the cron prompt is current. The `require-uat-into-main` check blocks the merge |
 | `require-uat-into-main` fails on a feature → `uat` PR | Usually a stacked-PR quirk. Avoid stacking feature work on an open `uat` → `main` PR. The check only needs to pass on PRs into `main` |

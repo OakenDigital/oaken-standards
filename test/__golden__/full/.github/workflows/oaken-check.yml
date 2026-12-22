@@ -1,6 +1,6 @@
 # Managed by Oaken Standards. Fails when generated files drift from the version pinned in .oaken/lock.json.
-# Requires: the @oakendigital/standards package grants this repo read access
-# (package settings → Manage Actions access).
+# Requires: the @oakendigital/standards package is public (a one-time package setting), or, while it is
+# private, grants this repo read access (package settings → Manage Actions access).
 name: Oaken standards
 
 on:

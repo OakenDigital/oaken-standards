@@ -6,7 +6,7 @@ import { detect } from "../detect.js";
 import { writeLock } from "../lock.js";
 import { loadManifests } from "../manifest.js";
 import { log, printActions } from "../output.js";
-import { CONFIG_FILE, PACKAGE_NAME } from "../paths.js";
+import { cliCommand, CONFIG_FILE } from "../paths.js";
 import { applyPlan, BLOCKING_KINDS, planProject, type Action } from "../plan.js";
 import { lockBase, renderFor } from "../project.js";
 import {
@@ -269,7 +269,7 @@ async function runAgentInit(options: InitOptions): Promise<number> {
       ...(evaluation.group.id !== "project" && scaffoldFirst(cwd, evaluation.answers)
         ? { scaffoldFirst: scaffoldFirst(cwd, evaluation.answers) }
         : {}),
-      next: `pnpm dlx ${PACKAGE_NAME} init --answers '<JSON of answers plus the new ones>'${options.dryRun ? " --dry-run" : ""}`,
+      next: `${cliCommand(VERSION)} init --answers '<JSON of answers plus the new ones>'${options.dryRun ? " --dry-run" : ""}`,
     };
     if (evaluation.group.id === "review") {
       const config = configFromAnswers(evaluation.answers, found);

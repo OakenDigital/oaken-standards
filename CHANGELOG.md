@@ -7,7 +7,8 @@ Each section is printed into project PRs by `oaken sync`. Describe rule changes 
 - New stack: **iOS (SwiftUI)**, `stack-ios-swiftui`. Swift 6 and SwiftUI with an XcodeGen `project.yml`, Swift Package Manager, Swift Testing and XCUITest, SwiftLint and SwiftFormat. `scripts/oaken/ios.sh` bootstraps, lints, tests, runs, and takes simulator screenshots. Settings live in `Config/Local.xcconfig` (gitignored) and only publishable values reach the app. Agents never upload builds or submit to App Review. Cloud agents for iOS repos run on macOS. An existing Xcode project is kept as is.
 - `AGENTS.md`, the definition of done, release, Sentry, Statsig, and cloud-agent docs use iOS wording in iOS projects (XCUITest instead of Playwright, "no secrets in the app", TestFlight and App Review steps).
 - `oaken init --agent`: AI agents ask you the init questions in their own interface (AskQuestion in Cursor, AskUserQuestion in Claude Code) and pass your answers back with `--answers`. The terminal prompts ask the same questions.
-- Agent skill `oaken-standards` and `setup-machine --install-skill`: say "use Oaken Standards" to an agent to start setup. The suggested Cursor user rules include the same trigger.
+- Agent skill `oaken-standards` and `setup-machine --install-skill`: say "use Oaken Standards" to an agent to start setup. The suggested Cursor user rules include the same trigger and work on their own in a cloud agent, for any stack: the agent clones and builds the standards repo when it has no registry token. The "Other" stack choice covers Node, Cloudflare Workers, and anything without a stack module.
+- `oaken-check` needs no per-repo package access once `@oakendigital/standards` is public.
 - On macOS, `agent-setup.sh` installs unknown CLI tools with Homebrew when it is available.
 
 ## 0.1.0
