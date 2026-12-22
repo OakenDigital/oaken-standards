@@ -107,6 +107,17 @@ destination() {
   printf 'id=%s' "$udid"
 }
 
+# Xcode 27 replaced Simulator.app with DeviceHub.app. The app runs without a window either way.
+open_simulator_window() {
+  local dev app
+  dev="$(xcode-select -p 2>/dev/null || true)"
+  for app in "$dev/../Applications/DeviceHub.app" "$dev/Applications/Simulator.app"; do
+    [[ -n "$dev" && -d "$app" ]] && open "$app" --args -CurrentDeviceUDID "$1" && return
+  done
+  open -a Simulator --args -CurrentDeviceUDID "$1" 2>/dev/null \
+    || echo "note: could not open a simulator window; the app still runs on the booted simulator" >&2
+}
+
 xcb() {
   xcodebuild -project "$PROJECT" -scheme "$SCHEME" -destination "$(destination)" -derivedDataPath "$DERIVED" -quiet "$@"
 }
@@ -136,7 +147,8 @@ case "$cmd" in
     ;;
   lint)
     require_tool swiftformat; require_tool swiftlint
-    swiftformat --lint . --quiet
+    # Not --quiet: it also hides which file and rule failed.
+    swiftformat --lint .
     swiftlint lint --strict --quiet
     ;;
   format)
@@ -149,7 +161,7 @@ case "$cmd" in
     [[ -n "$udid" ]] || die "No iPhone simulator found"
     xcb build
     xcrun simctl boot "$udid" 2>/dev/null || true
-    open -a Simulator --args -CurrentDeviceUDID "$udid" 2>/dev/null || true
+    open_simulator_window "$udid"
     xcrun simctl bootstatus "$udid" -b >/dev/null
     xcrun simctl install "$udid" "$DERIVED/Build/Products/Debug-iphonesimulator/${SCHEME}.app"
     xcrun simctl launch "$udid" "$BUNDLE_ID"
