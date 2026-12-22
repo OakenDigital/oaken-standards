@@ -3,5 +3,8 @@
   "title": "Statsig",
   "description": "Feature gates and experiments for dark launches; Statsig decision at every Dev Ready groom",
   "files": [{ "template": "docs/oaken/statsig.md.hbs", "target": "docs/oaken/statsig.md", "class": "managed" }],
-  "env": [{ "name": "NEXT_PUBLIC_STATSIG_CLIENT_KEY", "description": "Statsig client SDK key (publishable)", "public": true }]
+  "env": [
+    { "name": "NEXT_PUBLIC_STATSIG_CLIENT_KEY", "description": "Statsig client SDK key (publishable)", "public": true, "when": { "notModule": "stack-ios-swiftui" } },
+    { "name": "STATSIG_CLIENT_KEY", "description": "Statsig client SDK key (publishable); ships in the app bundle", "public": true, "when": { "module": "stack-ios-swiftui" } }
+  ]
 }

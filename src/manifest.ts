@@ -70,6 +70,7 @@ const ManifestSchema = z
             description: z.string(),
             public: z.boolean().optional(),
             required: z.boolean().optional(),
+            when: WhenSchema.optional(),
           })
           .strict(),
       )
@@ -102,9 +103,12 @@ export function loadManifests(modulesDir = MODULES_DIR): Map<string, Manifest> {
     if (parsed.data.id !== entry.name) {
       throw new Error(`Manifest id "${parsed.data.id}" must match its directory name "${entry.name}"`);
     }
+    // The same target or env name may appear more than once when every copy has a `when`.
+    const unconditional = <T extends { when?: When }>(items: T[], key: (item: T) => string) =>
+      items.filter((item) => !item.when || items.filter((o) => key(o) === key(item)).some((o) => !o.when)).map(key);
     const lists = {
-      "files.target": parsed.data.files.map((f) => f.target),
-      "env.name": (parsed.data.env ?? []).map((e) => e.name),
+      "files.target": unconditional(parsed.data.files, (f) => f.target),
+      "env.name": unconditional(parsed.data.env ?? [], (e) => e.name),
       "linear.statuses.name": (parsed.data.linear?.statuses ?? []).map((s) => s.name),
       "linear.labels.name": (parsed.data.linear?.labels ?? []).map((l) => l.name),
     };

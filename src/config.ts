@@ -62,6 +62,20 @@ export const ConfigSchema = z
       })
       .strict()
       .optional(),
+    ios: z
+      .object({
+        bundleId: z
+          .string()
+          .regex(/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/, "expected a reverse-DNS bundle ID like com.oakendigital.app"),
+        scheme: z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/, "letters, digits, and _ only; start with a letter").optional(),
+        deploymentTarget: z.string().regex(/^\d+\.\d+$/, "expected an iOS version like 26.0").optional(),
+        teamId: z.string().regex(/^[A-Z0-9]{10}$/, "expected the 10-character Apple Developer Team ID").optional(),
+        backend: z.enum(["supabase"]).optional(),
+        /** false for an existing hand-maintained Xcode project; Oaken then skips the XcodeGen scaffolds. */
+        xcodegen: z.boolean().optional(),
+      })
+      .strict()
+      .optional(),
     cloud: z
       .object({
         nodeVersion: z.string().optional(),
@@ -90,8 +104,11 @@ export interface ResolvedConfig {
   github: { repo: string; url: string; owner: string; name: string };
   linear: { team: string; teamKey: string; project: string; projectUrl?: string };
   modules: string[];
+  /** `ios` when the iOS stack module is on; otherwise `web`. */
+  platform: Platform;
   branches: { production: string; integration?: string; base: string };
-  domains: { production?: string; uat?: string; local: string };
+  /** `local` is unset for iOS projects, which have no local web server. */
+  domains: { production?: string; uat?: string; local?: string };
   commands: {
     install: string;
     dev: string;
@@ -101,18 +118,53 @@ export interface ResolvedConfig {
   figma?: { fileUrl: string; fileName: string };
   postman?: { workspace: string; workspaceId: string; collection: string };
   supabase: { localUrl: string; projects: { uat?: string; production?: string } };
+  ios?: {
+    bundleId: string;
+    scheme: string;
+    deploymentTarget: string;
+    teamId?: string;
+    backend?: "supabase";
+    xcodegen: boolean;
+  };
   cloud: { nodeVersion: string; services: string[]; cliTools: string[] };
   schedules: { pm: string; ui: string; dev: string; testEngineer: string };
 }
 
+export type Platform = "web" | "ios";
+
+export const IOS_STACK = "stack-ios-swiftui";
 export const DEFAULT_VERIFY = ["pnpm lint", "pnpm typecheck", "pnpm test", "pnpm build"];
+export const IOS_DEFAULT_DEPLOYMENT_TARGET = "26.0";
+
+const PLATFORM_COMMANDS: Record<Platform, { install: string; dev: string; verify: string[] }> = {
+  web: { install: "pnpm install", dev: "pnpm dev", verify: DEFAULT_VERIFY },
+  ios: {
+    install: "scripts/oaken/ios.sh bootstrap",
+    dev: "scripts/oaken/ios.sh run",
+    verify: ["scripts/oaken/ios.sh lint", "scripts/oaken/ios.sh test"],
+  },
+};
+
+export function platformOf(modules: string[]): Platform {
+  return modules.includes(IOS_STACK) ? "ios" : "web";
+}
+
+/** Xcode scheme and target name derived from the product name: "Tiny Tool" → "TinyTool". */
+export function schemeFor(name: string): string {
+  const words = name.match(/[A-Za-z0-9]+/g) ?? [];
+  const joined = words.map((w) => w[0]!.toUpperCase() + w.slice(1)).join("");
+  if (!joined) return "App";
+  return /^[0-9]/.test(joined) ? `App${joined}` : joined;
+}
 
 export function resolveConfig(config: OakenConfig): ResolvedConfig {
   const modules = config.modules.includes("core") ? config.modules : ["core", ...config.modules];
+  const platform = platformOf(modules);
   const integration =
     config.branches?.integration ?? (modules.includes("release-uat") ? "uat" : undefined);
   const production = config.branches?.production ?? "main";
   const [owner = "", name = ""] = config.github.repo.split("/");
+  const defaults = PLATFORM_COMMANDS[platform];
 
   return {
     project: { ...config.project, internalName: config.project.internalName ?? config.project.name },
@@ -124,14 +176,26 @@ export function resolveConfig(config: OakenConfig): ResolvedConfig {
       projectUrl: config.linear.projectUrl,
     },
     modules,
+    platform,
     branches: { production, integration, base: integration ?? production },
-    domains: { ...config.domains, local: config.domains?.local ?? "http://127.0.0.1:3000" },
+    domains: {
+      ...config.domains,
+      local: config.domains?.local ?? (platform === "web" ? "http://127.0.0.1:3000" : undefined),
+    },
     commands: {
-      install: config.commands?.install ?? "pnpm install",
-      dev: config.commands?.dev ?? "pnpm dev",
-      verify: config.commands?.verify ?? DEFAULT_VERIFY,
+      install: config.commands?.install ?? defaults.install,
+      dev: config.commands?.dev ?? defaults.dev,
+      verify: config.commands?.verify ?? defaults.verify,
       coverage: config.commands?.coverage,
     },
+    ios: config.ios
+      ? {
+          ...config.ios,
+          scheme: config.ios.scheme ?? schemeFor(config.project.name),
+          deploymentTarget: config.ios.deploymentTarget ?? IOS_DEFAULT_DEPLOYMENT_TARGET,
+          xcodegen: config.ios.xcodegen ?? true,
+        }
+      : undefined,
     figma: config.figma
       ? { fileUrl: config.figma.fileUrl, fileName: config.figma.fileName ?? config.project.name }
       : undefined,
