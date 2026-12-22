@@ -3,6 +3,10 @@ If the repo has an AGENTS.md (or .cursor/rules), follow it. It overrides these p
 
 # Preferred stack (when the repo does not say)
 pnpm (never npm) · Next.js · Supabase · Tailwind · shadcn + shadcndesign Pro Blocks · Stripe · Vitest · Playwright
+iOS: Swift 6 · SwiftUI · XcodeGen · Swift Package Manager · Swift Testing · XCUITest · SwiftLint + SwiftFormat
+
+# "Use Oaken Standards"
+When I say to use Oaken Standards (or start an Oaken project), run `pnpm dlx @oakendigital/standards init --agent` from the repo root and follow the `instructions` it prints: ask me each question with your question tool, never answer for me, and rerun with `--answers` until it says done. Use the oaken-standards skill if it is installed.
 
 # Linear access
 Use Linear MCP or the Linear plugin when available. If not, and LINEAR_API_KEY is set, use `node scripts/oaken/linear.mjs` in Oaken repos (or Linear's GraphQL API). If neither, stop and say Linear is unreachable. Never print the key.
