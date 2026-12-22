@@ -204,12 +204,12 @@ export async function runInit(options: InitOptions): Promise<number> {
 
 export const AGENT_INSTRUCTIONS = [
   "You are running Oaken Standards setup on the user's behalf. These are the questions `oaken init` asks in a terminal; ask them in your own interface instead.",
-  "1. Ask the user every question in `questions`. Never answer one yourself, even when you can guess. A `default` is a suggestion to offer, not an answer.",
+  "1. Ask the user every question in `questions`. Never answer one yourself, even when you can guess. A `default` is a suggestion to offer, not an answer. When the user's request already points to another option (for example they asked for an iOS app), recommend that option instead of the `default`.",
   "2. Ask the whole group in one turn. Use your harness's structured question tool when it has one (for example AskQuestion in Cursor or AskUserQuestion in Claude Code) for `select`, `multiselect`, and `confirm` questions: one choice per entry in `options`, using `label` and `hint`, with the `default` first and marked recommended. `multiselect` allows several choices and, unless `required`, none.",
   "3. Ask `text` questions in chat, or as a question whose choices are the `default` plus free text. Offer the `default` when there is one. Optional text the user skips is \"\".",
   "4. Run the command again with `--answers` set to a JSON object: the `answers` from this output plus the user's new answers, keyed by question `id`. text and select take a string (the option `value`), multiselect an array of option values, confirm \"yes\" or \"no\". Pass the JSON inline in single quotes, or, if a value contains a single quote, write it to a temporary file outside the repo and pass the file path.",
   "5. If the output has `scaffoldFirst`, tell the user, run its `commands` in order from the repo root, then run the command again with the same answers. If one of those commands asks a question, ask the user.",
-  "6. Repeat until `status` is \"done\". If `errors` is present, tell the user what was wrong and ask those questions again.",
+  "6. Repeat until `status` is \"done\". If `errors` is present, tell the user what was wrong and ask those questions again. If the user has no value yet for a required setting that a module needs (such as the design lane's Figma file), offer to leave that module out of `modules` for now; they can add it later with `oaken add <module>`.",
   "7. At the Review step, show the user `preview` (settings, and the files that will be created or need a manual merge) before asking them to confirm.",
   "8. When `status` is \"done\", tell the user what was written and walk them through `nextSteps`.",
 ].join("\n");

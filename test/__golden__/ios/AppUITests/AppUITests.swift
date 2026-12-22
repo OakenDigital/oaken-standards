@@ -6,7 +6,7 @@ final class AppUITests: XCTestCase {
     }
 
     @MainActor
-    func testLaunchShowsHome() throws {
+    func testLaunchShowsHome() {
         let app = XCUIApplication()
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["home"].waitForExistence(timeout: 10))

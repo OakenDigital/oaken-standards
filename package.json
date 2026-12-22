@@ -1,6 +1,6 @@
 {
   "name": "@oakendigital/standards",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Oaken Digital engineering and agent standards, generated into every project",
   "type": "module",
   "bin": {
