@@ -26,12 +26,13 @@ Directories starting with `_` are not modules.
 | `requiresConfig` | Dotted config paths that must be set, e.g. `figma.fileUrl` |
 | `files[]` | `template` (relative to `templates/`), `target` (path in the project), `class`, optional `mode` (`"755"` for scripts), `engine` (`"none"` to copy without Handlebars), `when` |
 | `files[].when` | `{ "module": id }`, `{ "anyModule": [ids] }`, `{ "notModule": id }`, `{ "config": "dotted.path" }` (truthy; empty arrays are false) |
+| `env[].when` | Same shape as `files[].when`; the variable is only listed when it matches |
 | `linear.statuses[]` | `name`, `type` (`backlog`/`unstarted`/`started`/`completed`/`canceled`), `order` (global workflow position), `description` |
 | `linear.labels[]` | `name`, `color` (`#rrggbb`), `description` |
-| `env[]` | `name`, `description`, `public`, `required` (used by `oaken doctor`) |
+| `env[]` | `name`, `description`, `public`, `required` (used by `oaken doctor`), optional `when` |
 | `cliTools[]` | Command-line tools the module expects |
 
-Two enabled modules may not generate the same target. Shared files (`AGENTS.md`, role docs) belong to `core` and use `{{#if (has "module-id")}}` for module-specific parts.
+A module may list the same `target` or env `name` more than once only when every copy has a `when`, so exactly one applies (for example a web and an iOS `SENTRY_DSN`). Two enabled modules may not generate the same target. Shared files (`AGENTS.md`, role docs) belong to `core` and use `{{#if (has "module-id")}}` for module-specific parts.
 
 ## File classes
 
@@ -58,20 +59,23 @@ Templates use [Handlebars](https://handlebarsjs.com/guide/) with HTML escaping o
 | `github.repo` / `github.url` / `github.owner` / `github.name` | `example-org/acme-ledger` | |
 | `linear.team` / `linear.teamKey` / `linear.project` / `linear.projectUrl` | `Example Team` / `EXM` / `Acme Ledger` | `team` and `teamKey` required; `projectUrl` optional |
 | `modules` | `["core", "release-uat", …]` | Prefer the `has` helper |
+| `platform` | `web` or `ios` | `ios` when `stack-ios-swiftui` is on. Use `{{#if (eq platform "ios")}}` in shared templates |
 | `branches.production` | `main` | |
 | `branches.integration` | `uat` | Only set with `release-uat` |
 | `branches.base` | `uat` or `main` | **Use this for "branch from" and "PR into"** |
-| `domains.production` / `domains.uat` / `domains.local` | URLs | `local` defaults to `http://127.0.0.1:3000` |
-| `commands.install` / `commands.dev` | `pnpm install` / `pnpm dev` | |
-| `commands.verify` | `["pnpm lint", …]` | Array |
+| `domains.production` / `domains.uat` / `domains.local` | URLs | `local` defaults to `http://127.0.0.1:3000` on web and is unset on iOS |
+| `commands.install` / `commands.dev` | `pnpm install` / `pnpm dev` | iOS: `scripts/oaken/ios.sh bootstrap` / `scripts/oaken/ios.sh run` |
+| `commands.verify` | `["pnpm lint", …]` | Array. iOS: `ios.sh lint`, `ios.sh test` |
 | `commands.coverage.command` / `.threshold` | `pnpm test:coverage` / `80` | Optional object |
 | `figma.fileUrl` / `figma.fileName` | | Set when `design-lane` is on |
 | `postman.workspace` / `.workspaceId` / `.collection` | | Set when `postman` is on |
+| `ios.bundleId` / `.scheme` / `.deploymentTarget` / `.teamId` / `.backend` / `.xcodegen` | `com.oakendigital.app` / `App` / `26.0` | Set with `stack-ios-swiftui`. `scheme` defaults from `project.name`; `xcodegen` is false for an existing Xcode project |
 | `supabase.localUrl` / `supabase.projects.uat` / `.production` | | Defaults: local URL `http://127.0.0.1:54321` |
 | `cloud.nodeVersion` / `cloud.services` / `cloud.cliTools` | `22` / `["docker","supabase"]` / `["supabase","gh"]` | |
 | `schedules.pm` / `.ui` / `.dev` / `.testEngineer` | cron strings | |
 | `linearCatalog.statuses` / `.labels` | arrays | Statuses and labels from enabled modules, in workflow order |
-| `envCatalog` | `[{ name, description, public, required, module }]` | Environment variables declared by enabled modules |
+| `envCatalog` | `[{ name, description, public, required, module }]` | Environment variables declared by enabled modules whose `when` matches |
+| `appSettings` | same shape | Only the `public` entries of `envCatalog`: what may go into iOS build settings and the app bundle |
 | `oaken.version` / `oaken.packageName` | `0.1.0` / `@oakendigital/standards` | |
 
 ## Helpers
@@ -123,7 +127,9 @@ Templates link to each other, so these paths are fixed. Add new ones here when y
 | `.github/workflows/oaken-enforce-uat-into-main.yml`, `oaken-create-uat-release-pr.yml`, `scripts/oaken/create-uat-release-branch.sh` | release-uat |
 | `docs/oaken/design-lane.md`, `docs/oaken/agents/ui.md`, `ui-cron-prompt.md` | design-lane |
 | `docs/oaken/e2e.md`, `docs/oaken/agents/test-engineer.md`, `test-engineer-cron-prompt.md`, `docs/e2e-personas.md` (scaffold) | e2e-lane |
-| `docs/oaken/stack.md`, `docs/oaken/forms.md`, `docs/oaken/product-copy.md`, `.cursor/rules/oaken-stack.mdc` | stack-* |
+| `docs/oaken/stack.md`, `.cursor/rules/oaken-stack.mdc` | stack-* |
+| `docs/oaken/forms.md`, `docs/oaken/product-copy.md` | stack-nextjs-* |
+| `docs/oaken/ios-ui.md`, `scripts/oaken/ios.sh`; scaffolds `project.yml`, `App/`, `AppTests/`, `AppUITests/`, `Config/*.xcconfig`, `.swiftlint.yml`, `.swiftformat`, `.gitignore` | stack-ios-swiftui |
 | `docs/oaken/supabase.md` | stack-nextjs-supabase |
 | `docs/oaken/database.md` | stack-nextjs-neon |
 | `docs/oaken/sentry.md` | sentry |

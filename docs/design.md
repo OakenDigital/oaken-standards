@@ -139,12 +139,13 @@ A project's config lists modules. `core` is always on. Each module contributes f
 | `e2e-lane` | Test Engineer role and cron prompt; `needs-e2e` / `e2e-exempt` / `e2e` labels; `docs/e2e.md`; Playwright kept out of the default Developer path | — |
 | `stack-nextjs-supabase` | pnpm, Next.js App Router, Supabase, Tailwind, shadcn + Pro Blocks, Vitest, Playwright; env naming rule; org tenancy and RLS docs; migrations doc; forms and product-copy rules; Pro Blocks rule | `supabase.environments` |
 | `stack-nextjs-neon` | Same front end; SQLite locally, Neon Postgres in UAT/prod; "no Supabase" rule | — |
+| `stack-ios-swiftui` | Swift 6 + SwiftUI iPhone app; XcodeGen `project.yml`, SPM, Swift Testing + XCUITest, SwiftLint + SwiftFormat; xcconfig build settings (public values only); `scripts/oaken/ios.sh`; TestFlight release notes; cloud agents on macOS. Conflicts with `e2e-lane` and `postman` | `ios.bundleId` |
 | `sentry` | `docs/sentry.md`; "no silent catch" hard rule; env names | — |
 | `statsig` | `docs/statsig.md`; dark-launch rule; Statsig decision at the Dev Ready groom | — |
 | `postman` | `docs/postman.md`, `docs/api/README.md`; "API docs and Postman change in the same PR" rule | `postman.workspaceId`, `postman.collection` |
 | `cloud-agents` | `.cursor/environment.json`, `scripts/oaken/agent-setup.sh`, cloud section of `AGENTS.md`, wiring checklist | `cloud.services` |
 
-Swift and other stacks get their own `stack-*` modules later. `core`, the release modules, and the lanes do not assume a web stack.
+Other stacks get their own `stack-*` modules. `core`, the release modules, and the lanes do not assume a web stack; where wording differs, shared templates branch on `platform` (`web` or `ios`).
 
 Product rules stay in the project, never in the package. Examples: payment fee rules, platform admin vs organization admin, the current roadmap focus, custom portal domains.
 

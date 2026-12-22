@@ -8,6 +8,8 @@ Oaken Standards puts Oaken Digital's tech stack, documentation, Linear ticketing
 |---|---|
 | Use the tool on my laptop for the first time | [1. Set up your machine](#1-set-up-your-machine-once) |
 | Start a brand-new project with the standards | [2. New project](#2-start-a-new-project) |
+| Start a project by telling an AI agent to "use Oaken Standards" | [Start from an AI agent](#start-from-an-ai-agent) |
+| Start an iOS app | [New iOS app](#new-ios-app) |
 | Add the standards to a project that already exists | [3. Existing project](#3-add-the-standards-to-an-existing-project) |
 | Let cloud agents work on a project | [4. Cloud agent environment](#4-set-up-a-cloud-agent-environment) |
 | Set up Linear for a project | [5. Linear](#5-set-up-linear-for-a-project) |
@@ -86,7 +88,15 @@ You need this only to run the `oaken` tool. Working on a project that already ha
 
    It checks Node, pnpm, the `gh` token scope, `~/.npmrc`, and `NODE_AUTH_TOKEN`, and recommends `supabase`, Docker, and DinoStack. `--write-npmrc` adds the registry lines from step 3 for you.
 
-   It also prints **suggested Cursor user rules** (Cursor → Settings → Rules). They make every repo's `AGENTS.md` win over personal rules, so your personal "branch from `main`" habit never overrides a project that uses `uat`. Projects never depend on anything on your machine.
+   It also prints **suggested Cursor user rules** (Cursor → Settings → Rules). They make every repo's `AGENTS.md` win over personal rules, so your personal "branch from `main`" habit never overrides a project that uses `uat`. They also tell agents what to do when you say "use Oaken Standards". Projects never depend on anything on your machine.
+
+6. **Optional: install the agent skill** so Cursor and Claude Code know how to run setup for you:
+
+   ```bash
+   pnpm dlx @oakendigital/standards setup-machine --install-skill
+   ```
+
+   It writes `~/.cursor/skills/oaken-standards/SKILL.md` and `~/.claude/skills/oaken-standards/SKILL.md`. Rerun it after updating the tool; `setup-machine` says when the installed skill is out of date.
 
 ---
 
@@ -119,12 +129,13 @@ You need this only to run the `oaken` tool. Working on a project that already ha
    | Linear project name and URL | `Acme Ledger`, `https://linear.app/<workspace>/project/...` |
    | GitHub repo | `example-org/acme-ledger` |
    | Release flow | `release-uat` (feature → `uat` → `main`) or `release-trunk` (feature → `main`) |
-   | Stack | `stack-nextjs-supabase`, `stack-nextjs-neon`, or none |
+   | Stack | `stack-nextjs-supabase`, `stack-nextjs-neon`, `stack-ios-swiftui`, or none |
    | Modules | `design-lane` (Figma + UI agent), `e2e-lane` (Playwright + Test Engineer), `sentry`, `statsig`, `postman`, `cloud-agents` (recommended) |
    | Production URL | `https://ledgerly.example.com` |
    | Figma file, Postman workspace | only asked if those modules are on |
+   | iOS bundle ID, minimum iOS, backend, Team ID | only asked for the iOS stack ([New iOS app](#new-ios-app)) |
 
-   To skip the prompts, pass a config file: `pnpm dlx @oakendigital/standards init --config path/to/oaken.config.json`. `--dry-run` shows what would be written. `pnpm dlx @oakendigital/standards modules` lists every module.
+   To skip the prompts, pass a config file: `pnpm dlx @oakendigital/standards init --config path/to/oaken.config.json`. `--dry-run` shows what would be written. From an AI agent, use `init --agent` ([Start from an AI agent](#start-from-an-ai-agent)). `pnpm dlx @oakendigital/standards modules` lists every module.
 
 4. **Fill in the project-owned parts:**
    - `AGENTS.md` → **Product**: what the product is, who it's for, what's in and out of scope.
@@ -152,6 +163,39 @@ You need this only to run the `oaken` tool. Working on a project that already ha
    ```
 
 8. **Next:** [set up Linear](#5-set-up-linear-for-a-project) and [set up cloud agents](#4-set-up-a-cloud-agent-environment).
+
+### Start from an AI agent
+
+You can do steps 1 to 3 from Cursor, Claude Code, or another agent instead of a terminal. Open the empty project folder (or the existing repo) and say:
+
+> Use Oaken Standards for this project.
+
+The agent runs `pnpm dlx @oakendigital/standards init --agent`. That prints the same questions the terminal asks, as JSON, with instructions for the agent. The agent asks you each group of questions with its question tool (AskQuestion in Cursor, AskUserQuestion in Claude Code), never answers for you, and runs `init --answers '<json>'` with your answers until init writes the files. Before writing, it shows you the settings and the list of files.
+
+For a new web project, init first returns the scaffold commands (`create-next-app`, `shadcn init`, `supabase init`) for the agent to run, because `create-next-app` only runs in a folder without Oaken's files.
+
+The agent needs registry access like your machine does (`NODE_AUTH_TOKEN` and the `~/.npmrc` lines). In a cloud agent, add `NODE_AUTH_TOKEN` as a secret. Without it, the agent can clone `OakenDigital/oaken-standards`, build it, and run `node dist/cli.js` instead. The skill from step 6 explains both.
+
+To script it yourself: `init --agent` prints the first questions; `init --answers answers.json` (or `-` for stdin) takes the answers so far; `--dry-run` previews without writing.
+
+### New iOS app
+
+1. **Create the repo** under the `OakenDigital` GitHub org, clone it, and run init from the empty repo (terminal or agent). Pick **iOS app (SwiftUI)** as the stack. Init asks for the bundle ID (it cannot change after the first App Store upload), the minimum iOS version, the backend (Supabase or none), and, optionally, your Apple Developer Team ID.
+2. Init creates the app as well as the standards: an XcodeGen `project.yml`, `App/` with a SwiftUI entry point, unit and UI test targets, `Config/*.xcconfig`, SwiftLint and SwiftFormat configs, and `scripts/oaken/ios.sh`. The Xcode project itself is generated and gitignored; only `Package.resolved` from it is committed.
+3. **On a Mac with Xcode:**
+
+   ```bash
+   scripts/oaken/ios.sh bootstrap   # installs xcodegen, swiftlint, swiftformat with Homebrew; generates the project
+   cp Config/Local.example.xcconfig Config/Local.xcconfig   # if bootstrap did not create it; fill in values
+   scripts/oaken/ios.sh test        # unit and UI tests on a simulator
+   open TrailNotes.xcodeproj        # your scheme name; or: scripts/oaken/ios.sh run
+   ```
+
+4. Everything in `Config/Local.xcconfig` ships in the app bundle, so it holds publishable keys only. Write URLs as `https:/$()/host` there (`//` starts a comment in xcconfig files); `ios.sh config` does this when it writes values from environment variables.
+5. Cloud agents for the repo run on macOS: `.cursor/environment.json` sets `"platform": "macos"`. Add the publishable keys as cloud secrets; setup writes them into `Config/Local.xcconfig`.
+6. Continue with steps 4 to 8 above. Releases go through TestFlight and App Review, and a human uploads and submits every build (`docs/oaken/release.md` in the project explains the steps).
+
+An iOS repo that already has a hand-maintained `.xcodeproj` keeps it: init detects it, asks for the scheme, and skips the XcodeGen scaffolds.
 
 ---
 
