@@ -185,7 +185,8 @@ const QUESTIONS: QuestionSpec[] = [
     hint: "Pick any number; none is fine",
     options: moduleOptions,
     default: (ctx) => {
-      const wanted = ["design-lane", "e2e-lane", "cloud-agents"];
+      // Not design-lane: it needs a Figma file, which a new project often doesn't have yet.
+      const wanted = ["e2e-lane", "cloud-agents"];
       if (ctx.found.usesSentry) wanted.push("sentry");
       if (ctx.found.usesStatsig) wanted.push("statsig");
       const allowed = new Set(moduleOptions(ctx).map((o) => o.value));

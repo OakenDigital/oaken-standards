@@ -62,7 +62,7 @@ Do this once. After it, no new project needs its own token, secret, or access li
 
 1. **Make the package public.** Open the [`standards` package](https://github.com/OakenDigital/oaken-standards/pkgs/npm/standards) → **Package settings** → **Change visibility** → **Public**. The repo stays private, but the package (the CLI and every template) becomes readable by anyone with a GitHub account, and GitHub doesn't let you make a public package private again. From then on, every project's `oaken-check` workflow downloads the tool with the project's own built-in `GITHUB_TOKEN`, with no per-repo **Manage Actions access**.
 2. **Paste the user rules into Cursor:** Cursor → **Settings → Rules → User Rules**, from [`machine/cursor-user-rules.md`](../machine/cursor-user-rules.md). User rules also apply in cloud agents, so a brand-new cloud agent knows what "use Oaken Standards" means before the project has any files.
-3. **Optional: one registry secret for cloud agents.** GitHub's npm registry asks for a token even for public packages. In the Cursor Dashboard → **Cloud Agents → Secrets**, add `NODE_AUTH_TOKEN` once at user or team scope (not per repo): a classic GitHub token with only `read:packages`. Without it, cloud agents clone `OakenDigital/oaken-standards` through Cursor's existing GitHub access and build the CLI, which also works.
+3. **Add one registry secret for cloud agents.** GitHub's npm registry asks for a token even for public packages. In the Cursor Dashboard → **Cloud Agents → Secrets**, add `NODE_AUTH_TOKEN` once at user or team scope (not per repo): a classic GitHub token with only `read:packages`. Without it, a cloud agent in a new project usually can't clone the private standards repo either, and falls back to copying the standards' files one by one through Cursor's GitHub tools: it works, but slowly.
 
 ---
 
@@ -187,7 +187,7 @@ For a new web project, init first returns the scaffold commands (`create-next-ap
 
 This works for any kind of project (pick **Other** for Node, Cloudflare Workers, and other stacks without a stack module), and in a cloud agent with no project files yet. The agent asks the setup questions in chat before writing app code.
 
-The agent finds out what "use Oaken Standards" means from the skill (step 6) on your machine, or from your Cursor user rules ([0. One-time setup](#0-one-time-setup-for-oaken-digital)) anywhere, including cloud agents. It gets the CLI from the registry when it has `NODE_AUTH_TOKEN`, and otherwise clones `OakenDigital/oaken-standards` and builds it; a Cursor cloud agent working in another repo asks for access to the standards repo first, which Cursor grants without a token.
+The agent finds out what "use Oaken Standards" means from the skill (step 6) on your machine, or from your Cursor user rules ([0. One-time setup](#0-one-time-setup-for-oaken-digital)) anywhere, including cloud agents. It gets the CLI from the registry when it has `NODE_AUTH_TOKEN`. Otherwise it clones `OakenDigital/oaken-standards` and builds it, or, when git can't read the private repo (usual in a cloud agent for another repo), copies the files through its GitHub tools and builds them.
 
 To script it yourself: `init --agent` prints the first questions; `init --answers answers.json` (or `-` for stdin) takes the answers so far; `--dry-run` previews without writing.
 
@@ -201,7 +201,7 @@ To script it yourself: `init --agent` prints the first questions; `init --answer
    scripts/oaken/ios.sh bootstrap   # installs xcodegen, swiftlint, swiftformat with Homebrew; generates the project
    cp Config/Local.example.xcconfig Config/Local.xcconfig   # if bootstrap did not create it; fill in values
    scripts/oaken/ios.sh test        # unit and UI tests on a simulator
-   open TrailNotes.xcodeproj        # your scheme name; or: scripts/oaken/ios.sh run
+   open <Scheme>.xcodeproj          # the product name without spaces; or: scripts/oaken/ios.sh run
    ```
 
 4. Everything in `Config/Local.xcconfig` ships in the app bundle, so it holds publishable keys only. Write URLs as `https:/$()/host` there (`//` starts a comment in xcconfig files); `ios.sh config` does this when it writes values from environment variables.

@@ -9,6 +9,7 @@ Each section is printed into project PRs by `oaken sync`. Describe rule changes 
 - `oaken init --agent`: AI agents ask you the init questions in their own interface (AskQuestion in Cursor, AskUserQuestion in Claude Code) and pass your answers back with `--answers`. The terminal prompts ask the same questions.
 - Agent skill `oaken-standards` and `setup-machine --install-skill`: say "use Oaken Standards" to an agent to start setup. The suggested Cursor user rules include the same trigger and work on their own in a cloud agent, for any stack: the agent clones and builds the standards repo when it has no registry token. The "Other" stack choice covers Node, Cloudflare Workers, and anything without a stack module.
 - `oaken-check` needs no per-repo package access once `@oakendigital/standards` is public.
+- The design lane is no longer on by default in `init`, because it needs a Figma file. Add it with `oaken add design-lane` when the file exists.
 - On macOS, `agent-setup.sh` installs unknown CLI tools with Homebrew when it is available.
 
 ## 0.1.0

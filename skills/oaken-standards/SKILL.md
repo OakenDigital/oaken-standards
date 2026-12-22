@@ -14,33 +14,34 @@ When the user asks for a new project and says to use Oaken Standards, run setup 
 - Use the request to pick suggested answers, for example a name, and the iOS stack for "an iOS app in Swift". Offer them as the defaults, and still ask every question.
 - When no stack option fits (Node, Workers, a CLI), suggest "Other". After setup, build the app in the stack the user asked for and describe that stack in `AGENTS.md`.
 - Setup asks for the GitHub repo (`owner/name`). If that repo doesn't exist yet, say so; create it only if the user agrees and you have a tool that can.
-- If you are not in a git repo, work in a new empty folder and run `git init` there first.
+- Setup asks for the Linear team name and key. If you can reach Linear (MCP or plugin), list the teams and suggest one.
+- If you are not in a git repo, make a new empty folder named after the project (from the request; rename it later if the user picks another name) and run `git init` there first.
 
 ## Get the CLI
 
 Use the first option that works, and tell the user which one you used. Below, `<oaken>` stands for the command it gives you.
 
-1. **Registry:** `<oaken>` is `pnpm dlx @oakendigital/standards`. GitHub's npm registry wants a token even for public packages: `NODE_AUTH_TOKEN` (a classic GitHub token with `read:packages`) and these lines in `~/.npmrc`:
+1. **Registry**, when `NODE_AUTH_TOKEN` is set (a classic GitHub token with `read:packages`; GitHub's npm registry wants one even for public packages). Add these lines to `~/.npmrc` if they are missing:
 
    ```text
    @oakendigital:registry=https://npm.pkg.github.com
    //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
    ```
 
-   `init --agent` needs version 0.2.0 or later. If the install fails with 401 or 404, or the version is older, use option 2.
+   `<oaken>` is `pnpm dlx @oakendigital/standards@latest`. `init --agent` needs version 0.2.0 or later (`<oaken> --version`). If the install fails with 401 or 404, or the version is older, go on to option 2.
 
-2. **Clone:** no registry token needed, only read access to the repo.
+2. **Clone**, when git can read the repo (your git credentials, or `gh` signed in):
 
    ```bash
    git clone --depth 1 https://github.com/OakenDigital/oaken-standards.git ~/.oaken-standards
    cd ~/.oaken-standards && corepack pnpm install --frozen-lockfile && corepack pnpm build
    ```
 
-   `<oaken>` is `node ~/.oaken-standards/dist/cli.js`, run from the project folder.
-   - In a Cursor cloud agent, if the clone fails with an authentication error, request access to the repo `https://github.com/OakenDigital/oaken-standards` with your access-request tool, then clone again.
-   - Elsewhere, use `gh repo clone OakenDigital/oaken-standards ~/.oaken-standards` if `gh` is signed in, or ask the user for access.
+   `<oaken>` is `node ~/.oaken-standards/dist/cli.js`, run from the project folder. If the clone is refused and you have a tool to request access to a repo (Cursor cloud agents may), request `https://github.com/OakenDigital/oaken-standards` and clone again.
 
-If neither works, stop and tell the user what failed. Don't write the standards by hand.
+3. **Copy through your GitHub tools**, when you can read the repo with a GitHub file tool but git can't (for example Cursor's `get_git_tree` and `get_file_contents`). Copy `package.json`, `pnpm-lock.yaml`, `tsconfig*.json`, `CHANGELOG.md`, and the `src/`, `modules/`, `machine/` and `skills/` folders from the `main` branch into `~/.oaken-standards`, keeping every file byte for byte (compare `git hash-object` with the tree's blob SHA), then install and build as in option 2. This takes about a hundred tool calls; tell the user that adding `NODE_AUTH_TOKEN` once as a cloud agent secret makes option 1 work instead.
+
+If none works, stop and tell the user what failed. Don't write the standards by hand.
 
 ## Ask the questions
 

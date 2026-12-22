@@ -72,6 +72,21 @@ describe("questions", () => {
     expect(ios.group!.questions.find((q) => q.id === "iosBundleId")?.default).toBe("com.oakendigital.trailnotes");
   });
 
+  it("reaches the review step when every default is accepted", () => {
+    for (const stack of ["stack-nextjs-supabase", "stack-ios-swiftui", "none"]) {
+      const answers: Answers = { name: "MedTrack", stack, linearTeam: "Oaken", linearTeamKey: "OAK" };
+      let result = evaluate(answers, base);
+      while (result.group && result.group.id !== "review") {
+        for (const q of result.group.questions) answers[q.id] = q.default ?? (q.kind === "multiselect" ? [] : "");
+        expect(Object.keys(result.errors)).toEqual([]);
+        const next = evaluate(answers, base);
+        expect(next.group?.id, `${stack}: stuck at ${result.group.id}`).not.toBe(result.group.id);
+        result = next;
+      }
+      expect(result.group?.id).toBe("review");
+    }
+  });
+
   it("hides modules that conflict with the stack", () => {
     const ios = evaluate({ name: "X", stack: "stack-ios-swiftui", release: "release-trunk", repo: "o/x", linearTeam: "T", linearTeamKey: "T", linearProject: "X", linearProjectUrl: "" }, base);
     const options = ios.group?.questions.find((q) => q.id === "modules")?.options?.map((o) => o.value) ?? [];
