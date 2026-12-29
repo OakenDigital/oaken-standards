@@ -66,7 +66,7 @@ export const ConfigSchema = z
       .object({
         bundleId: z
           .string()
-          .regex(/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/, "expected a reverse-DNS bundle ID like com.oakendigital.app"),
+          .regex(/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/, "expected a reverse-DNS bundle ID like com.example.app"),
         scheme: z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/, "letters, digits, and _ only; start with a letter").optional(),
         deploymentTarget: z.string().regex(/^\d+\.\d+$/, "expected an iOS version like 26.0").optional(),
         teamId: z.string().regex(/^[A-Z0-9]{10}$/, "expected the 10-character Apple Developer Team ID").optional(),

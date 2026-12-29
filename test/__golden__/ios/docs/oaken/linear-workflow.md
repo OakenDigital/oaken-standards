@@ -1,6 +1,6 @@
 # Linear workflow — Trail Notes
 
-Team **Oaken** (`OAK`) · project [Trail Notes](https://linear.app/oaken/project/trail-notes)
+Team **Example Team** (`EXM`) · project [Trail Notes](https://linear.app/example-workspace/project/trail-notes)
 
 ## Issue states
 

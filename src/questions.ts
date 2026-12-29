@@ -90,6 +90,9 @@ function optionalUrl(value: string): string | undefined {
 
 const requiredUrl = (value: string) => optionalUrl(value);
 
+/** Owner for a new repo when the project has no GitHub remote and `OAKEN_GITHUB_OWNER` is unset. */
+const DEFAULT_GITHUB_OWNER = "OakenDigital";
+
 const kebab = (name: string) =>
   name
     .toLowerCase()
@@ -148,7 +151,7 @@ const QUESTIONS: QuestionSpec[] = [
     kind: "text",
     message: "GitHub repo (Owner/repo)",
     required: true,
-    default: (ctx) => ctx.found.repo ?? `OakenDigital/${kebab(str(ctx, "name"))}`,
+    default: (ctx) => ctx.found.repo ?? `${ctx.found.owner ?? DEFAULT_GITHUB_OWNER}/${kebab(str(ctx, "name"))}`,
     validate: (v) => (/^[\w.-]+\/[\w.-]+$/.test(v) ? undefined : "Use Owner/repo"),
   },
   { id: "linearTeam", group: "tracking", kind: "text", message: "Linear team name", required: true },
@@ -246,9 +249,11 @@ const QUESTIONS: QuestionSpec[] = [
     hint: "Reverse DNS; cannot change after the first App Store upload",
     required: true,
     when: isIos,
-    default: (ctx) => `com.oakendigital.${str(ctx, "name").toLowerCase().replace(/[^a-z0-9]/g, "") || "app"}`,
-    validate: (v) =>
-      /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(v) ? undefined : "Use a reverse-DNS ID like com.oakendigital.app",
+    default: (ctx) => {
+      const owner = (str(ctx, "repo").split("/")[0] || ctx.found.owner || DEFAULT_GITHUB_OWNER).toLowerCase().replace(/[^a-z0-9]/g, "");
+      return `com.${owner || "example"}.${str(ctx, "name").toLowerCase().replace(/[^a-z0-9]/g, "") || "app"}`;
+    },
+    validate: (v) => (/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(v) ? undefined : "Use a reverse-DNS ID like com.example.app"),
   },
   {
     id: "iosDeploymentTarget",

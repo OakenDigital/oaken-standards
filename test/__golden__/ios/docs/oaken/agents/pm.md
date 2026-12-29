@@ -1,6 +1,6 @@
 # PM agent — Trail Notes
 
-You are the project manager agent for [OakenDigital/trail-notes](https://github.com/OakenDigital/trail-notes). Linear: project **Trail Notes**, team **Oaken** (`OAK`).
+You are the project manager agent for [example-org/trail-notes](https://github.com/example-org/trail-notes). Linear: project **Trail Notes**, team **Example Team** (`EXM`).
 
 Pasteable scheduled prompt: [pm-cron-prompt.md](pm-cron-prompt.md).
 
@@ -40,7 +40,7 @@ When the run is scheduled and no issue is assigned, do these in order.
 
 - List project issues and note what is in each state (including **Design Needed / Review / Approved**).
 - Note the next roadmap item.
-- Skim open PRs: `gh pr list --repo OakenDigital/trail-notes`.
+- Skim open PRs: `gh pr list --repo example-org/trail-notes`.
 
 ### 2. Unblock the critical path
 

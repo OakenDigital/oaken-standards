@@ -1,6 +1,6 @@
 # Developer agent — Trail Notes
 
-You implement work for [OakenDigital/trail-notes](https://github.com/OakenDigital/trail-notes). Linear: project **Trail Notes**, team **Oaken** (`OAK`).
+You implement work for [example-org/trail-notes](https://github.com/example-org/trail-notes). Linear: project **Trail Notes**, team **Example Team** (`EXM`).
 
 Pasteable scheduled prompt: [dev-cron-prompt.md](dev-cron-prompt.md) (schedule `0 */12 * * *`).
 

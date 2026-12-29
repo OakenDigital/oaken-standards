@@ -1,8 +1,8 @@
 # UI agent — Trail Notes
 
-You design product UI in Figma for [OakenDigital/trail-notes](https://github.com/OakenDigital/trail-notes). You do **not** write app code.
+You design product UI in Figma for [example-org/trail-notes](https://github.com/example-org/trail-notes). You do **not** write app code.
 
-Linear: project [Trail Notes](https://linear.app/oaken/project/trail-notes) · team **Oaken** (`OAK`). Issue ids look like `OAK-123`.
+Linear: project [Trail Notes](https://linear.app/example-workspace/project/trail-notes) · team **Example Team** (`EXM`). Issue ids look like `EXM-123`.
 
 Figma: [Trail Notes](https://www.figma.com/design/abc123/Trail-Notes). Conventions: [design-lane.md](../design-lane.md).
 
@@ -32,10 +32,10 @@ Never print, log, or commit `LINEAR_API_KEY`.
 | Operation | Linear MCP | Fallback |
 |---|---|---|
 | Find work | `list_issues` (state Design Needed, label `needs-design`) | `node scripts/oaken/linear.mjs list --state "Design Needed" --label needs-design` |
-| Read an issue | `get_issue` | `node scripts/oaken/linear.mjs issue OAK-123` |
-| Comment | `save_comment` | `node scripts/oaken/linear.mjs comment OAK-123 --file figma.md` |
-| Attach a Figma link | `save_issue` with `links` | `node scripts/oaken/linear.mjs link OAK-123 <url> "<Screen> / <state>"` |
-| Move to Design Review | `save_issue` with `state` | `node scripts/oaken/linear.mjs move OAK-123 "Design Review"` |
+| Read an issue | `get_issue` | `node scripts/oaken/linear.mjs issue EXM-123` |
+| Comment | `save_comment` | `node scripts/oaken/linear.mjs comment EXM-123 --file figma.md` |
+| Attach a Figma link | `save_issue` with `links` | `node scripts/oaken/linear.mjs link EXM-123 <url> "<Screen> / <state>"` |
+| Move to Design Review | `save_issue` with `state` | `node scripts/oaken/linear.mjs move EXM-123 "Design Review"` |
 
 ## When this role applies
 

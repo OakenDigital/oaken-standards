@@ -5,7 +5,7 @@ description: Set up a project with Oaken Standards, Oaken Digital's engineering 
 
 # Oaken Standards
 
-The standards live in the private repo `OakenDigital/oaken-standards`, which builds the `oaken` CLI (`@oakendigital/standards` on GitHub Packages). In a terminal, `oaken init` asks the user a series of setup questions. You ask those same questions in chat instead, and the CLI writes the files. This works the same on the user's computer and in a cloud agent.
+The standards live in the public repo `OakenDigital/oaken-standards`, which builds the `oaken` CLI (`@oakendigital/standards` on GitHub Packages). In a terminal, `oaken init` asks the user a series of setup questions. You ask those same questions in chat instead, and the CLI writes the files. This works the same on the user's computer and in a cloud agent.
 
 ## New project: setup comes first
 
@@ -30,16 +30,14 @@ Use the first option that works, and tell the user which one you used. Below, `<
 
    `<oaken>` is `pnpm dlx @oakendigital/standards@latest`. `init --agent` needs version 0.2.0 or later (`<oaken> --version`). If the install fails with 401 or 404, or the version is older, go on to option 2.
 
-2. **Clone**, when git can read the repo (your git credentials, or `gh` signed in):
+2. **Clone**: the repo is public, so this needs no credentials.
 
    ```bash
    git clone --depth 1 https://github.com/OakenDigital/oaken-standards.git ~/.oaken-standards
    cd ~/.oaken-standards && corepack pnpm install --frozen-lockfile && corepack pnpm build
    ```
 
-   `<oaken>` is `node ~/.oaken-standards/dist/cli.js`, run from the project folder. If the clone is refused and you have a tool to request access to a repo (Cursor cloud agents may), request `https://github.com/OakenDigital/oaken-standards` and clone again.
-
-3. **Copy through your GitHub tools**, when you can read the repo with a GitHub file tool but git can't (for example Cursor's `get_git_tree` and `get_file_contents`). Copy `package.json`, `pnpm-lock.yaml`, `tsconfig*.json`, `CHANGELOG.md`, and the `src/`, `modules/`, `machine/` and `skills/` folders from the `main` branch into `~/.oaken-standards`, keeping every file byte for byte (compare `git hash-object` with the tree's blob SHA), then install and build as in option 2. This takes about a hundred tool calls; tell the user that adding `NODE_AUTH_TOKEN` once as a cloud agent secret makes option 1 work instead.
+   `<oaken>` is `node ~/.oaken-standards/dist/cli.js`, run from the project folder. If `~/.oaken-standards` already exists, `git -C ~/.oaken-standards pull` and build again instead.
 
 If none works, stop and tell the user what failed. Don't write the standards by hand.
 

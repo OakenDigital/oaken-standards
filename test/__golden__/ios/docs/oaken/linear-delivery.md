@@ -6,14 +6,14 @@ If the issue is labeled `needs-design`, **Dev Ready** means a human already set 
 
 ## 1. Read the issue
 
-`get_issue` (MCP) or `node scripts/oaken/linear.mjs issue OAK-123`. Capture:
+`get_issue` (MCP) or `node scripts/oaken/linear.mjs issue EXM-123`. Capture:
 
 - Requirements and Acceptance
 - Parent epic
 - `gitBranchName` — use it; do not rename without asking
 - Figma page and frame links when `needs-design`
 
-Move the issue to **In Progress**: `save_issue` with the new state, or `node scripts/oaken/linear.mjs move OAK-123 "In Progress"`.
+Move the issue to **In Progress**: `save_issue` with the new state, or `node scripts/oaken/linear.mjs move EXM-123 "In Progress"`.
 
 ## 2. Branch
 
@@ -50,15 +50,15 @@ Update docs that describe changed behavior (`README.md`, `docs/**`, project sect
 
 ```bash
 git push -u origin HEAD
-gh pr create --base uat --title "OAK-123: <short summary>" --body "Fixes OAK-123 …"
+gh pr create --base uat --title "EXM-123: <short summary>" --body "Fixes EXM-123 …"
 ```
 
 Cloud agents: set `base_branch: "uat"` and ignore any default that points elsewhere.
 
-- **Title:** `OAK-123: <short summary>`
-- **Body:** summary, test plan (commands run), docs touched, Linear link (`Fixes OAK-123`)
+- **Title:** `EXM-123: <short summary>`
+- **Body:** summary, test plan (commands run), docs touched, Linear link (`Fixes EXM-123`)
 - Move the issue to **Dev Complete** when the branch is pushed, then **In Review** when the PR is open.
-- Put the PR URL on the issue: attach it via `save_issue` links or `save_comment` (MCP), or `node scripts/oaken/linear.mjs link OAK-123 <pr-url>`.
+- Put the PR URL on the issue: attach it via `save_issue` links or `save_comment` (MCP), or `node scripts/oaken/linear.mjs link EXM-123 <pr-url>`.
 
 After the PR merges and the work is accepted, the issue moves to **Done**. Production is a separate `uat` → `main` promote by a human ([release.md](release.md)).
 

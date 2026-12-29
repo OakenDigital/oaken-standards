@@ -1,6 +1,6 @@
 # Linear setup — Trail Notes
 
-The statuses and labels this project's workflow needs in team **Oaken** (`OAK`). Statuses are team-wide, so projects in the same team share them.
+The statuses and labels this project's workflow needs in team **Example Team** (`EXM`). Statuses are team-wide, so projects in the same team share them.
 
 ## Required statuses (in workflow order)
 
@@ -36,15 +36,15 @@ Paste this into an agent that has Linear MCP or the Linear plugin (Cursor, Claud
 
 ```text
 Set up Linear for Trail Notes with the Linear MCP tools (Linear plugin or MCP server).
-Team: Oaken (key OAK). Project: Trail Notes.
+Team: Example Team (key EXM). Project: Trail Notes.
 
 If no Linear MCP tools are available in this session, say so and stop. The fallback is `LINEAR_API_KEY=... pnpm dlx @oakendigital/standards linear-setup`, run by a human or an agent that has the key.
 
-1. Call list_issue_statuses for team OAK. Compare names with the required statuses below, ignoring case.
-2. Call list_issue_labels for team OAK, including workspace labels. For each required label that is missing, call save_issue_label with its name, color, description, and team OAK.
+1. Call list_issue_statuses for team EXM. Compare names with the required statuses below, ignoring case.
+2. Call list_issue_labels for team EXM, including workspace labels. For each required label that is missing, call save_issue_label with its name, color, description, and team EXM.
 3. Linear MCP cannot create workflow statuses. If any are missing:
    - If LINEAR_API_KEY is set in this environment, run `pnpm dlx @oakendigital/standards linear-setup`. It creates them through the API.
-   - Otherwise, list them so a human can add them in Oaken → Settings → Workflow, in the order shown.
+   - Otherwise, list them so a human can add them in Example Team → Settings → Workflow, in the order shown.
 4. Do not rename, delete, or recolor existing statuses or labels.
 5. Report which statuses are present or missing, and which labels you created or found.
 
@@ -78,4 +78,4 @@ Creates missing statuses and labels through Linear's API. Creating statuses may 
 
 ### 3. By hand
 
-In Linear: **Oaken → Settings → Workflow** for statuses (place them in the order above), and **Settings → Labels** for labels.
+In Linear: **Example Team → Settings → Workflow** for statuses (place them in the order above), and **Settings → Labels** for labels.

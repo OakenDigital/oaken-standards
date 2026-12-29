@@ -16,6 +16,14 @@ To start a project from Cursor or Claude Code, tell the agent to **use Oaken Sta
 - **[Design](docs/design.md)** — why standards are committed into each project, modules, config, sync rules, rollout plan.
 - **[Changelog](CHANGELOG.md)**
 
+## Using it outside Oaken Digital
+
+The standards are Oaken Digital's, but nothing in them is private, and they work for any GitHub owner:
+
+- **Get the CLI:** clone this repo, run `pnpm install && pnpm build`, and use `node dist/cli.js` in place of `pnpm dlx @oakendigital/standards`. The GitHub Packages build works too, but GitHub's npm registry asks for a GitHub token (any token with `read:packages`) even for public packages; see [Getting started](docs/getting-started.md#1-set-up-your-machine-once).
+- **Defaults follow your project:** the repo owner comes from the folder's `origin` remote (or `OAKEN_GITHUB_OWNER` when there is none) and the iOS bundle ID from that owner. Oaken Digital names only appear as the last fallback.
+- **Agents:** paste [`machine/cursor-user-rules.md`](machine/cursor-user-rules.md) into your Cursor user rules, or run `setup-machine --install-skill`, and tell the agent to use Oaken Standards.
+
 ## Development
 
 ```bash
