@@ -32,3 +32,7 @@ pnpm verify          # lint, typecheck, test, build
 pnpm test -u         # refresh golden output in test/__golden__/ after changing templates
 pnpm dev --help      # run the CLI from source
 ```
+
+## License
+
+[MIT](LICENSE)

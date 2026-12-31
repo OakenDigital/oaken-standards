@@ -4,7 +4,7 @@ Each section is printed into project PRs by `oaken sync`. Describe rule changes 
 
 ## Unreleased
 
-- The standards repo and package are public. Agents and people can clone and build the CLI with no token.
+- The standards repo and package are public under the MIT license. Agents and people can clone and build the CLI with no token.
 - `init` suggests the GitHub repo owner from the folder's `origin` remote, or `OAKEN_GITHUB_OWNER` when there is none, and the iOS bundle ID from that owner (`com.<owner>.<name>`). Oaken Digital is only the last fallback.
 
 ## 0.2.0
