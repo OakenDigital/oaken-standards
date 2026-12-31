@@ -2,6 +2,11 @@
 
 Each section is printed into project PRs by `oaken sync`. Describe rule changes in plain words: what agents and people now do differently.
 
+## Unreleased
+
+- The standards repo and package are public under the MIT license. Agents and people can clone and build the CLI with no token.
+- `init` suggests the GitHub repo owner from the folder's `origin` remote, or `OAKEN_GITHUB_OWNER` when there is none, and the iOS bundle ID from that owner (`com.<owner>.<name>`). Oaken Digital is only the last fallback.
+
 ## 0.2.0
 
 - New stack: **iOS (SwiftUI)**, `stack-ios-swiftui`. Swift 6 and SwiftUI with an XcodeGen `project.yml`, Swift Package Manager, Swift Testing and XCUITest, SwiftLint and SwiftFormat. `scripts/oaken/ios.sh` bootstraps, lints, tests, runs, and takes simulator screenshots. Settings live in `Config/Local.xcconfig` (gitignored) and only publishable values reach the app. Agents never upload builds or submit to App Review. Cloud agents for iOS repos run on macOS. An existing Xcode project is kept as is.

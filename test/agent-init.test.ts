@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -70,6 +71,19 @@ describe("questions", () => {
     const ids = ios.group!.questions.map((q) => q.id);
     expect(ids).toEqual(["productionUrl", "iosBundleId", "iosDeploymentTarget", "iosBackend", "iosTeamId"]);
     expect(ios.group!.questions.find((q) => q.id === "iosBundleId")?.default).toBe("com.oakendigital.trailnotes");
+  });
+
+  it("takes the repo owner and bundle ID prefix from the project, not from Oaken", () => {
+    const project = { name: "MedTrack", stack: "stack-ios-swiftui", release: "release-trunk" };
+    const tracking = evaluate(project, { ...base, found: { ...nothingFound, owner: "jsmith" } });
+    expect(tracking.group?.questions.find((q) => q.id === "repo")?.default).toBe("jsmith/medtrack");
+    expect(evaluate(project, base).group?.questions.find((q) => q.id === "repo")?.default).toBe("OakenDigital/medtrack");
+
+    const settings = evaluate(
+      { ...project, repo: "Small-Shop/medtrack", linearTeam: "T", linearTeamKey: "T", linearProject: "M", linearProjectUrl: "", modules: [] },
+      base,
+    );
+    expect(settings.group?.questions.find((q) => q.id === "iosBundleId")?.default).toBe("com.smallshop.medtrack");
   });
 
   it("reaches the review step when every default is accepted", () => {
@@ -222,6 +236,17 @@ describe("init --agent", () => {
     out = [];
     expect(await runInit({ cwd, answers: "{not json" })).toBe(1);
     expect(JSON.parse(out.join("")).status).toBe("error");
+  });
+});
+
+describe("owner detection", () => {
+  it("uses the origin remote's owner, else OAKEN_GITHUB_OWNER", () => {
+    vi.stubEnv("OAKEN_GITHUB_OWNER", "jsmith");
+    expect(detect(cwd).owner).toBe("jsmith");
+    execFileSync("git", ["init", "-q"], { cwd });
+    execFileSync("git", ["remote", "add", "origin", "git@github.com:small-shop/app.git"], { cwd });
+    expect(detect(cwd).owner).toBe("small-shop");
+    vi.unstubAllEnvs();
   });
 });
 

@@ -8,6 +8,8 @@ export type StackId = "stack-nextjs-supabase" | "stack-nextjs-neon" | typeof IOS
 export interface Detected {
   name?: string;
   repo?: string;
+  /** GitHub owner for new repos: the origin remote's owner, else `OAKEN_GITHUB_OWNER`. */
+  owner?: string;
   hasUatBranch: boolean;
   stack?: StackId;
   /** Verify commands from `package.json` scripts; unset when there are none, so stack defaults apply. */
@@ -79,9 +81,11 @@ export function detect(cwd: string): Detected {
 
   const swiftDeps = `${readText(path.join(cwd, "project.yml"))}\n${readText(path.join(cwd, "Package.swift"))}`;
   const remoteBranches = git(cwd, ["branch", "-a", "--format=%(refname:short)"]) ?? "";
+  const repo = parseGithubRemote(git(cwd, ["remote", "get-url", "origin"]));
   return {
     name: pkg.name?.replace(/^@[^/]+\//, ""),
-    repo: parseGithubRemote(git(cwd, ["remote", "get-url", "origin"])),
+    repo,
+    owner: repo?.split("/")[0] ?? (process.env.OAKEN_GITHUB_OWNER?.trim() || undefined),
     hasUatBranch: remoteBranches.split("\n").some((b) => b === "uat" || b === "origin/uat"),
     stack,
     verify: verify.length ? verify : undefined,

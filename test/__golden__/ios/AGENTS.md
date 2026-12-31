@@ -15,8 +15,8 @@ _TODO: What Trail Notes is, who it is for, and what is in scope now versus later
 <!-- BEGIN:oaken:links -->
 | | |
 |---|---|
-| **Linear** | [Trail Notes](https://linear.app/oaken/project/trail-notes) · team **Oaken** (`OAK`) |
-| **GitHub** | [OakenDigital/trail-notes](https://github.com/OakenDigital/trail-notes) |
+| **Linear** | [Trail Notes](https://linear.app/example-workspace/project/trail-notes) · team **Example Team** (`EXM`) |
+| **GitHub** | [example-org/trail-notes](https://github.com/example-org/trail-notes) |
 | **Production** | https://trailnotes.example.com |
 <!-- END:oaken:links -->
 

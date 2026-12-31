@@ -39,7 +39,7 @@ Do this at [cursor.com/agents](https://cursor.com/agents).
 
 ### 1. Repo access
 
-Make sure the Cursor GitHub app can read and push to [OakenDigital/trail-notes](https://github.com/OakenDigital/trail-notes).
+Make sure the Cursor GitHub app can read and push to [example-org/trail-notes](https://github.com/example-org/trail-notes).
 
 ### 2. Secrets
 
@@ -64,7 +64,7 @@ Connect these once for cloud agents (**+** → **MCP Servers** on [cursor.com/ag
 | Linear | **Always** | Reading and updating issues |
 | Figma | Yes (design lane) | Design context for UI and Developer agents |
 
-After connecting Linear, check that the connection can see the **Trail Notes** project in the **Oaken** team.
+After connecting Linear, check that the connection can see the **Trail Notes** project in the **Example Team** team.
 
 ### 4. Test it
 
@@ -127,6 +127,6 @@ Re-run `scripts/oaken/ios.sh config` and `bash scripts/oaken/agent-setup.sh` to 
 | App reads empty settings | `Config/Local.xcconfig` missing or incomplete | See [Recreating `Config/Local.xcconfig`](#recreating-configlocalxcconfig) |
 | Agent says Linear is not reachable | Linear MCP not connected for cloud agents and no `LINEAR_API_KEY` | Connect Linear MCP in the dashboard, or add `LINEAR_API_KEY` as a cloud secret |
 | `node scripts/oaken/linear.mjs` returns 401 | `LINEAR_API_KEY` is wrong or revoked | Create a new personal API key in Linear and update the secret |
-| Agent cannot see the project's issues | Linear connection lacks access to **Trail Notes** | Reconnect Linear with an account in the **Oaken** team |
+| Agent cannot see the project's issues | Linear connection lacks access to **Trail Notes** | Reconnect Linear with an account in the **Example Team** team |
 | PR opened against the wrong branch | Tool default base branch | Close it and reopen with `--base uat` |
 | Scheduled agent never runs | Schedule or repo not saved in the dashboard | Check the automation at [cursor.com/agents](https://cursor.com/agents) |

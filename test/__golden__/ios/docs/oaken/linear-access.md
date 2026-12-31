@@ -24,18 +24,18 @@ MCP is preferred because it uses each person's own Linear sign-in and needs no s
 
 ## Command reference
 
-`node scripts/oaken/linear.mjs` reads the team (`OAK`) and project (**Trail Notes**) from `oaken.config.json` and prints JSON.
+`node scripts/oaken/linear.mjs` reads the team (`EXM`) and project (**Trail Notes**) from `oaken.config.json` and prints JSON.
 
 | Task | Linear MCP tool | Fallback command |
 |---|---|---|
-| Read an issue | `get_issue` | `node scripts/oaken/linear.mjs issue OAK-123` |
+| Read an issue | `get_issue` | `node scripts/oaken/linear.mjs issue EXM-123` |
 | List issues by state | `list_issues` (project, state) | `node scripts/oaken/linear.mjs list --state "Dev Ready"` |
 | List by label | `list_issues` (label) | `node scripts/oaken/linear.mjs list --label e2e` |
-| Create an issue | `save_issue` (no id) | `node scripts/oaken/linear.mjs create --title "…" --description-file body.md --state "Todo" --label … --parent OAK-100` |
-| Change state | `save_issue` (id, state) | `node scripts/oaken/linear.mjs move OAK-123 "In Review"` |
-| Comment | `save_comment` | `node scripts/oaken/linear.mjs comment OAK-123 "text"` or `--file notes.md` |
-| Attach a PR link | `save_issue` (links) | `node scripts/oaken/linear.mjs link OAK-123 https://github.com/… "PR"` |
-| Add or remove a label | `save_issue` (`addLabels` / `removeLabels`) | `node scripts/oaken/linear.mjs label OAK-123 add needs-e2e` |
+| Create an issue | `save_issue` (no id) | `node scripts/oaken/linear.mjs create --title "…" --description-file body.md --state "Todo" --label … --parent EXM-100` |
+| Change state | `save_issue` (id, state) | `node scripts/oaken/linear.mjs move EXM-123 "In Review"` |
+| Comment | `save_comment` | `node scripts/oaken/linear.mjs comment EXM-123 "text"` or `--file notes.md` |
+| Attach a PR link | `save_issue` (links) | `node scripts/oaken/linear.mjs link EXM-123 https://github.com/… "PR"` |
+| Add or remove a label | `save_issue` (`addLabels` / `removeLabels`) | `node scripts/oaken/linear.mjs label EXM-123 add needs-e2e` |
 | List statuses | `list_issue_statuses` | `node scripts/oaken/linear.mjs states` |
 | List labels | `list_issue_labels` | `node scripts/oaken/linear.mjs labels` |
 | Create a label | `save_issue_label` | `pnpm dlx @oakendigital/standards linear-setup` |

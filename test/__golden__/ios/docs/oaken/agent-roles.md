@@ -25,7 +25,7 @@ Clear boundaries so scheduled and ticketed agents do not step on each other.
 
 ## Shared expectations
 
-- Work only from Linear issues in project **Trail Notes** (team Oaken). Search before creating issues to avoid duplicates.
+- Work only from Linear issues in project **Trail Notes** (team Example Team). Search before creating issues to avoid duplicates.
 - Stay on [docs/roadmap.md](../roadmap.md). Prefer children under existing epics over new epics.
 - One agent-sized slice per issue; one PR per slice.
 - Branch from `uat`, PR into `uat` ([release.md](release.md)).

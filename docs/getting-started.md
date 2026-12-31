@@ -22,7 +22,7 @@ Oaken Standards puts Oaken Digital's tech stack, documentation, Linear ticketing
 
 ## How it fits together
 
-- The standards live in **`OakenDigital/oaken-standards`** and are released as the npm package **`@oakendigital/standards`** on GitHub Packages. The repo is private; the package can be public ([0. One-time setup](#0-one-time-setup-for-oaken-digital)). The command is `oaken`, run with `pnpm dlx`; it is never a project dependency.
+- The standards live in **`OakenDigital/oaken-standards`** and are released as the npm package **`@oakendigital/standards`** on GitHub Packages. The repo and the package are public ([0. One-time setup](#0-one-time-setup-for-oaken-digital)), so anyone can clone and build the CLI. The command is `oaken`, run with `pnpm dlx`; it is never a project dependency.
 - `oaken init` writes the standards **into your project repo**. You commit them like any other code.
 - **Cloud agents need nothing extra.** They clone the project repo, which already contains the standards, and run the repo's setup script.
 - **Personal machines need nothing extra to work on a project.** You only need the tool when you create, update, or check standards.
@@ -60,9 +60,10 @@ There are three kinds of generated file:
 
 Do this once. After it, no new project needs its own token, secret, or access list for the standards.
 
-1. **Make the package public.** Open the [`standards` package](https://github.com/OakenDigital/oaken-standards/pkgs/npm/standards) → **Package settings** → **Change visibility** → **Public**. The repo stays private, but the package (the CLI and every template) becomes readable by anyone with a GitHub account, and GitHub doesn't let you make a public package private again. From then on, every project's `oaken-check` workflow downloads the tool with the project's own built-in `GITHUB_TOKEN`, with no per-repo **Manage Actions access**.
-2. **Paste the user rules into Cursor:** Cursor → **Settings → Rules → User Rules**, from [`machine/cursor-user-rules.md`](../machine/cursor-user-rules.md). User rules also apply in cloud agents, so a brand-new cloud agent knows what "use Oaken Standards" means before the project has any files.
-3. **Add one registry secret for cloud agents.** GitHub's npm registry asks for a token even for public packages. In the Cursor Dashboard → **Cloud Agents → Secrets**, add `NODE_AUTH_TOKEN` once at user or team scope (not per repo): a classic GitHub token with only `read:packages`. Without it, a cloud agent in a new project usually can't clone the private standards repo either, and falls back to copying the standards' files one by one through Cursor's GitHub tools: it works, but slowly.
+1. **Make the repo public:** repo **Settings → General → Danger Zone → Change visibility → Public**. Then any agent or person can clone and build the CLI with no token.
+2. **Make the package public.** Open the [`standards` package](https://github.com/OakenDigital/oaken-standards/pkgs/npm/standards) → **Package settings** → **Change visibility** → **Public**. GitHub doesn't let you make a public package private again. From then on, every project's `oaken-check` workflow downloads the tool with the project's own built-in `GITHUB_TOKEN`, with no per-repo **Manage Actions access**.
+3. **Paste the user rules into Cursor:** Cursor → **Settings → Rules → User Rules**, from [`machine/cursor-user-rules.md`](../machine/cursor-user-rules.md). User rules also apply in cloud agents, so a brand-new cloud agent knows what "use Oaken Standards" means before the project has any files.
+4. **Optional: one registry secret for cloud agents.** GitHub's npm registry asks for a token even for public packages. In the Cursor Dashboard → **Cloud Agents → Secrets**, add `NODE_AUTH_TOKEN` once at user or team scope (not per repo): a classic GitHub token with only `read:packages`. Without it, cloud agents clone the public repo and build the CLI, which takes about a minute.
 
 ---
 
@@ -71,7 +72,7 @@ Do this once. After it, no new project needs its own token, secret, or access li
 You need this only to run the `oaken` tool. Working on a project that already has the standards needs nothing beyond a normal clone.
 
 1. **Install prerequisites:** Node 20.12+ (22 recommended), pnpm (`corepack enable`), and the GitHub CLI (`brew install gh`).
-2. **Give `gh` permission to read private packages:**
+2. **Give `gh` permission to read packages** (GitHub Packages asks for a token even for public ones):
 
    ```bash
    gh auth login                      # if not already signed in
@@ -138,13 +139,13 @@ You need this only to run the `oaken` tool. Working on a project that already ha
    | Product name | `Ledgerly` |
    | Linear team name and key | `Example Team`, `EXM` |
    | Linear project name and URL | `Acme Ledger`, `https://linear.app/<workspace>/project/...` |
-   | GitHub repo | `example-org/acme-ledger` |
+   | GitHub repo | `example-org/acme-ledger`. Defaults to the folder's `origin` remote; with no remote, the owner is `OAKEN_GITHUB_OWNER` if set, else `OakenDigital` |
    | Release flow | `release-uat` (feature → `uat` → `main`) or `release-trunk` (feature → `main`) |
    | Stack | `stack-nextjs-supabase`, `stack-nextjs-neon`, `stack-ios-swiftui`, or none |
    | Modules | `design-lane` (Figma + UI agent), `e2e-lane` (Playwright + Test Engineer), `sentry`, `statsig`, `postman`, `cloud-agents` (recommended) |
    | Production URL | `https://ledgerly.example.com` |
    | Figma file, Postman workspace | only asked if those modules are on |
-   | iOS bundle ID, minimum iOS, backend, Team ID | only asked for the iOS stack ([New iOS app](#new-ios-app)) |
+   | iOS bundle ID, minimum iOS, backend, Team ID | only asked for the iOS stack ([New iOS app](#new-ios-app)). The bundle ID defaults to `com.<repo owner>.<name>` |
 
    To skip the prompts, pass a config file: `pnpm dlx @oakendigital/standards init --config path/to/oaken.config.json`. `--dry-run` shows what would be written. From an AI agent, use `init --agent` ([Start from an AI agent](#start-from-an-ai-agent)). `pnpm dlx @oakendigital/standards modules` lists every module.
 
@@ -187,13 +188,13 @@ For a new web project, init first returns the scaffold commands (`create-next-ap
 
 This works for any kind of project (pick **Other** for Node, Cloudflare Workers, and other stacks without a stack module), and in a cloud agent with no project files yet. The agent asks the setup questions in chat before writing app code.
 
-The agent finds out what "use Oaken Standards" means from the skill (step 6) on your machine, or from your Cursor user rules ([0. One-time setup](#0-one-time-setup-for-oaken-digital)) anywhere, including cloud agents. It gets the CLI from the registry when it has `NODE_AUTH_TOKEN`. Otherwise it clones `OakenDigital/oaken-standards` and builds it, or, when git can't read the private repo (usual in a cloud agent for another repo), copies the files through its GitHub tools and builds them.
+The agent finds out what "use Oaken Standards" means from the skill (step 6) on your machine, or from your Cursor user rules ([0. One-time setup](#0-one-time-setup-for-oaken-digital)) anywhere, including cloud agents. It gets the CLI from the registry when it has `NODE_AUTH_TOKEN`, and otherwise clones the public `OakenDigital/oaken-standards` repo and builds it.
 
 To script it yourself: `init --agent` prints the first questions; `init --answers answers.json` (or `-` for stdin) takes the answers so far; `--dry-run` previews without writing.
 
 ### New iOS app
 
-1. **Create the repo** under the `OakenDigital` GitHub org, clone it, and run init from the empty repo (terminal or agent). Pick **iOS app (SwiftUI)** as the stack. Init asks for the bundle ID (it cannot change after the first App Store upload), the minimum iOS version, the backend (Supabase or none), and, optionally, your Apple Developer Team ID.
+1. **Create the repo** (under the `OakenDigital` GitHub org for Oaken projects), clone it, and run init from the empty repo (terminal or agent). Pick **iOS app (SwiftUI)** as the stack. Init asks for the bundle ID (it cannot change after the first App Store upload), the minimum iOS version, the backend (Supabase or none), and, optionally, your Apple Developer Team ID.
 2. Init creates the app as well as the standards: an XcodeGen `project.yml`, `App/` with a SwiftUI entry point, unit and UI test targets, `Config/*.xcconfig`, SwiftLint and SwiftFormat configs, and `scripts/oaken/ios.sh`. The Xcode project itself is generated and gitignored; only `Package.resolved` from it is committed.
 3. **On a Mac with Xcode:**
 

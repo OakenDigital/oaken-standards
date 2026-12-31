@@ -101,9 +101,9 @@ Also attach the page and artboard URLs as links on the issue, so they show in th
 
 | Linear MCP | Fallback |
 |---|---|
-| `save_comment` | `node scripts/oaken/linear.mjs comment OAK-123 --file figma.md` |
-| `save_issue` with `links` | `node scripts/oaken/linear.mjs link OAK-123 <artboard-url> "<Screen> / <state>"` |
-| `save_issue` with `state: "Design Review"` | `node scripts/oaken/linear.mjs move OAK-123 "Design Review"` |
+| `save_comment` | `node scripts/oaken/linear.mjs comment EXM-123 --file figma.md` |
+| `save_issue` with `links` | `node scripts/oaken/linear.mjs link EXM-123 <artboard-url> "<Screen> / <state>"` |
+| `save_issue` with `state: "Design Review"` | `node scripts/oaken/linear.mjs move EXM-123 "Design Review"` |
 
 How to reach Linear: [linear-access.md](linear-access.md).
 
